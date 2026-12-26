@@ -38,6 +38,9 @@ import io.github.omar0o.silah.R
 import io.github.omar0o.silah.data.Relative
 import io.github.omar0o.silah.ui.theme.SoftGold
 import io.github.omar0o.silah.core.util.DateUtils
+import io.github.omar0o.silah.data.model.CommunicationType
+import io.github.omar0o.silah.data.model.RelativeStatus
+import io.github.omar0o.silah.ui.theme.SilaTheme
 import io.github.omar0o.silah.viewmodel.RelativeViewModel
 import androidx.core.graphics.toColorInt
 import androidx.core.net.toUri
@@ -130,7 +133,7 @@ fun DueRelativesCarousel(
                             .fillMaxWidth()
                             .clickable {
                                 view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                                viewModel.showAddRelativeDialog.value = true
+                                viewModel.openAddRelativeDialog()
                             }
                             .border(1.dp, SoftGold.copy(alpha = 0.35f), SilaShapes.Card)
                     ) {
@@ -205,8 +208,19 @@ fun DueRelativesCarousel(
                     ) {
                         items(dueRelatives, key = { it.id }) { relative ->
                         val status = viewModel.getRelativeStatus(relative)
-                        val statusBgColor = status.color.copy(alpha = 0.15f)
-                        val statusTextColor = status.color
+                        val extended = SilaTheme.extendedColors
+                        val statusBgColor = when (status) {
+                            RelativeStatus.GOOD -> extended.statusGoodContainer
+                            RelativeStatus.DUE_SOON -> extended.statusDueSoonContainer
+                            RelativeStatus.OVERDUE -> extended.statusOverdueContainer
+                            RelativeStatus.WARM -> extended.statusWarmContainer
+                        }
+                        val statusTextColor = when (status) {
+                            RelativeStatus.GOOD -> extended.statusGood
+                            RelativeStatus.DUE_SOON -> extended.statusDueSoon
+                            RelativeStatus.OVERDUE -> extended.statusOverdue
+                            RelativeStatus.WARM -> extended.statusWarm
+                        }
 
                         Card(
                             modifier = Modifier
@@ -219,7 +233,7 @@ fun DueRelativesCarousel(
                                 )
                                 .clickable {
                                     view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                                    viewModel.showLogsHistoryDialog.value = relative
+                                    viewModel.openLogsHistorySheet(relative.id)
                                 },
                             shape = SilaShapes.Card,
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -239,7 +253,7 @@ fun DueRelativesCarousel(
                                             .padding(horizontal = spacing.sm, vertical = spacing.xs)
                                     ) {
                                         Text(
-                                            text = if (lang == "en") status.labelEn else status.label,
+                                            text = status.getLabel(lang),
                                             color = statusTextColor,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold
@@ -364,7 +378,11 @@ fun DueRelativesCarousel(
                                                     data = "https://api.whatsapp.com/send?phone=$formattedPhone".toUri()
                                                 }
                                                 context.startActivity(intent)
-                                                viewModel.recordCommunication(relative.id, commTypeText, whatsappQuickNoteText)
+                                                viewModel.recordCommunication(
+                                                    relativeId = relative.id,
+                                                    type = CommunicationType.WHATSAPP,
+                                                    notes = whatsappQuickNoteText
+                                                )
                                             } catch (e: Exception) {
                                                 Toast.makeText(context, whatsappNotInstalledText, Toast.LENGTH_SHORT).show()
                                             }
@@ -399,7 +417,7 @@ fun DueRelativesCarousel(
                                     Surface(
                                         onClick = {
                                             view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                                            viewModel.showRecordLogDialog.value = relative
+                                            viewModel.openRecordLogSheet(relative.id)
                                         },
                                         shape = SilaShapes.Button,
                                         color = SoftGold.copy(alpha = 0.22f),

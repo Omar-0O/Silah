@@ -459,5 +459,42 @@
     <string name="today">اليوم</string>
     <string name="am_marker">صباحاً (ص)</string>
     <string name="pm_marker">مساءً (م)</string>
+
+    <!-- Gender-Aware Message Templates (GenerateMessageUseCase) -->
+    <string name="msg_greeting_parent_male">تاج رأسي وقرة عيني الغالي %s</string>
+    <string name="msg_greeting_parent_female">تاج رأسي ونور عيني الغالية %s</string>
+    <string name="msg_greeting_parent_unspecified">تاج رأسي وقرة عيني %s</string>
+    <string name="msg_greeting_sibling_male">أخي الغالي وسندي %s</string>
+    <string name="msg_greeting_sibling_female">أختي الغالية وسندي %s</string>
+    <string name="msg_greeting_sibling_unspecified">شقيقي الغالي %s</string>
+    <string name="msg_greeting_uncle_aunt_male">عمي/خالي العزيز %s</string>
+    <string name="msg_greeting_uncle_aunt_female">عمتي/خالتي العزيزة %s</string>
+    <string name="msg_greeting_uncle_aunt_unspecified">قريبي العزيز %s</string>
+    <string name="msg_greeting_extended_male">ابن عائلتي الغالي %s</string>
+    <string name="msg_greeting_extended_female">بنت عائلتي الغالية %s</string>
+    <string name="msg_greeting_extended_unspecified">عزيزي %s</string>
+    <string name="msg_greeting_other_male">الغالي %s</string>
+    <string name="msg_greeting_other_female">الغالية %s</string>
+    <string name="msg_greeting_other_unspecified">العزيز %s</string>
+
+    <string name="msg_friday_male">السلام عليكم ورحمة الله وبركاته يا %s. في هذا اليوم المبارك، أسأل الله أن يملأ قلبك بالنور والسكينة، ويحفظك من كل مكروه، ويجعل أيامك بركة ورحمة. جمعة طيبة ومباركة ✨</string>
+    <string name="msg_friday_female">السلام عليكم ورحمة الله وبركاته يا %s. في هذا اليوم المبارك، أسأل الله أن يملأ قلبكِ بالنور والسكينة، ويحفظكِ من كل مكروه، ويجعل أيامكِ بركة ورحمة. جمعة طيبة ومباركة ✨</string>
+    <string name="msg_friday_unspecified">السلام عليكم ورحمة الله وبركاته يا %s. في هذا اليوم المبارك، أسأل الله أن يملأ قلبكم بالنور والسكينة، ويحفظكم من كل مكروه، ويجعل أيامكم بركة ورحمة. جمعة طيبة ومباركة ✨</string>
+
+    <string name="msg_eid_male">السلام عليكم ورحمة الله وبركاته يا %s. كل عام وأنت في أحسن حال! أتقدم إليك بأصدق التهاني بمناسبة العيد، سائلاً الله أن يتقبل منك الطاعات ويعيده عليك بالخير والبركة 🌸</string>
+    <string name="msg_eid_female">السلام عليكم ورحمة الله وبركاته يا %s. كل عام وأنتِ في أحسن حال! أتقدم إليكِ بأصدق التهاني بمناسبة العيد، سائلاً الله أن يتقبل منكِ الطاعات ويعيده عليكِ بالخير والبركة 🌸</string>
+    <string name="msg_eid_unspecified">السلام عليكم ورحمة الله وبركاته يا %s. كل عام وأنتم في أحسن حال! أتقدم إليكم بأصدق التهاني بمناسبة العيد، سائلاً الله أن يتقبل منكم الطاعات ويعيده عليكم بالخير والبركة 🌸</string>
+
+    <string name="msg_checkin_male">السلام عليكم يا %s. حبيت أطمن على أحوالك وصحتك، عساك بخير ونعمة يا رب. مشتاقين نسمع أخبارك الطيبة ونشوفك قريب جداً 🤍</string>
+    <string name="msg_checkin_female">السلام عليكم يا %s. حبيت أطمن على أحوالكِ وصحتكِ، عساكِ بخير ونعمة يا رب. مشتاقين نسمع أخباركِ الطيبة ونشوفكِ قريب جداً 🤍</string>
+    <string name="msg_checkin_unspecified">السلام عليكم يا %s. حبيت أطمن على أحوالكم وصحتكم، عساكم بخير ونعمة يا رب. مشتاقين نسمع أخباركم الطيبة ونشوفكم قريب جداً 🤍</string>
+
+    <string name="msg_recovery_male">السلام عليكم ورحمة الله وبركاته يا %s. ألف سلامة عليك وطهور إن شاء الله، أسأل الله العظيم رب العرش العظيم أن يشفيك شفاءً تاماً لا يغادر سقماً 🤲</string>
+    <string name="msg_recovery_female">السلام عليكم ورحمة الله وبركاته يا %s. ألف سلامة عليكِ وطهور إن شاء الله، أسأل الله العظيم رب العرش العظيم أن يشفيكِ شفاءً تاماً لا يغادر سقماً 🤲</string>
+    <string name="msg_recovery_unspecified">السلام عليكم ورحمة الله وبركاته يا %s. ألف سلامة عليكم وطهور إن شاء الله، أسأل الله العظيم رب العرش العظيم أن يشفيكم شفاءً تاماً لا يغادر سقماً 🤲</string>
+
+    <string name="msg_general_male">السلام عليكم يا %s. أتمنى لك يوماً طيباً جميلاً مليئاً بالطمأنينة والخير، دمت في حفظ الله ورعايته 🌿</string>
+    <string name="msg_general_female">السلام عليكم يا %s. أتمنى لكِ يوماً طيباً جميلاً مليئاً بالطمأنينة والخير، دمتِ في حفظ الله ورعايته 🌿</string>
+    <string name="msg_general_unspecified">السلام عليكم يا %s. أتمنى لكم يوماً طيباً جميلاً مليئاً بالطمأنينة والخير، دمتم في حفظ الله ورعايته 🌿</string>
 </resources>
 

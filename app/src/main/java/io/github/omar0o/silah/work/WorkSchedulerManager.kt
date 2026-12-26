@@ -103,7 +103,7 @@ class WorkSchedulerManager @Inject constructor(
             val data = Data.Builder()
                 .putInt("relative_id", relative.id)
                 .putString("relative_name", relative.name)
-                .putString("relationship_degree", relative.relationshipDegree)
+                .putString("relationship_degree", relative.relationshipDegree.name)
                 .build()
 
             val intervalDays = maxOf(1L, relative.contactIntervalDays.toLong())

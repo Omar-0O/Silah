@@ -57,6 +57,10 @@ android {
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+  sourceSets {
+    getByName("debug").assets.directories.add("$projectDir/schemas")
+    getByName("androidTest").assets.directories.add("$projectDir/schemas")
+  }
   lint {
     abortOnError = true
     checkReleaseBuilds = true
@@ -103,6 +107,7 @@ dependencies {
   implementation("dev.chrisbanes.haze:haze:1.7.2")
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
+  testImplementation(libs.androidx.room.testing)
   testImplementation(libs.androidx.junit)
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)

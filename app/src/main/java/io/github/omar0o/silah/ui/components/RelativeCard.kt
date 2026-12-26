@@ -28,11 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.omar0o.silah.data.Relative
 import io.github.omar0o.silah.core.util.DateUtils
-import io.github.omar0o.silah.viewmodel.RelativeStatus
-import io.github.omar0o.silah.viewmodel.RelativeViewModel
-
+import io.github.omar0o.silah.data.model.RelativeStatus
 import io.github.omar0o.silah.ui.theme.SilaShapes
+import io.github.omar0o.silah.ui.theme.SilaTheme
 import io.github.omar0o.silah.ui.theme.spacing
+import io.github.omar0o.silah.viewmodel.RelativeViewModel
 
 @Composable
 fun RelativeCard(
@@ -44,7 +44,19 @@ fun RelativeCard(
     val view = LocalView.current
     val status = viewModel.getRelativeStatus(relative)
     val lang by viewModel.selectedLanguage.collectAsState()
-    val statusColor = status.color
+    val extended = SilaTheme.extendedColors
+    val statusColor = when (status) {
+        RelativeStatus.GOOD -> extended.statusGood
+        RelativeStatus.DUE_SOON -> extended.statusDueSoon
+        RelativeStatus.OVERDUE -> extended.statusOverdue
+        RelativeStatus.WARM -> extended.statusWarm
+    }
+    val statusContainerColor = when (status) {
+        RelativeStatus.GOOD -> extended.statusGoodContainer
+        RelativeStatus.DUE_SOON -> extended.statusDueSoonContainer
+        RelativeStatus.OVERDUE -> extended.statusOverdueContainer
+        RelativeStatus.WARM -> extended.statusWarmContainer
+    }
     val spacing = MaterialTheme.spacing
 
     Card(
@@ -111,7 +123,7 @@ fun RelativeCard(
                 ) {
                     Surface(
                         shape = SilaShapes.Pill,
-                        color = statusColor.copy(alpha = 0.12f)
+                        color = statusContainerColor
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -201,9 +213,8 @@ fun RelativeCard(
 }
 
 private fun statusEmoji(status: RelativeStatus) = when (status) {
-    RelativeStatus.CONNECTED            -> "✅"
-    RelativeStatus.OK_SOON              -> "🕐"
-    RelativeStatus.NEEDS_CONTACT        -> "🔔"
-    RelativeStatus.OVERDUE_CRITICAL     -> "❤️"
-    RelativeStatus.NEEDS_CONTACT_URGENT -> "🌿"
+    RelativeStatus.GOOD     -> "✅"
+    RelativeStatus.DUE_SOON -> "🕐"
+    RelativeStatus.OVERDUE  -> "🔔"
+    RelativeStatus.WARM     -> "🌿"
 }

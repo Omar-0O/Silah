@@ -424,5 +424,42 @@
     <string name="today">Today</string>
     <string name="am_marker">AM</string>
     <string name="pm_marker">PM</string>
+
+    <!-- Gender-Aware Message Templates (GenerateMessageUseCase) -->
+    <string name="msg_greeting_parent_male">my dear father %s</string>
+    <string name="msg_greeting_parent_female">my dear mother %s</string>
+    <string name="msg_greeting_parent_unspecified">my dear parent %s</string>
+    <string name="msg_greeting_sibling_male">my dear brother %s</string>
+    <string name="msg_greeting_sibling_female">my dear sister %s</string>
+    <string name="msg_greeting_sibling_unspecified">my dear sibling %s</string>
+    <string name="msg_greeting_uncle_aunt_male">my dear uncle %s</string>
+    <string name="msg_greeting_uncle_aunt_female">my dear aunt %s</string>
+    <string name="msg_greeting_uncle_aunt_unspecified">my dear relative %s</string>
+    <string name="msg_greeting_extended_male">my dear cousin %s</string>
+    <string name="msg_greeting_extended_female">my dear cousin %s</string>
+    <string name="msg_greeting_extended_unspecified">my dear family member %s</string>
+    <string name="msg_greeting_other_male">dear %s</string>
+    <string name="msg_greeting_other_female">dear %s</string>
+    <string name="msg_greeting_other_unspecified">dear %s</string>
+
+    <string name="msg_friday_male">Assalamu Alaikum %s. Wishing you a blessed Friday filled with peace, light, and barakah. May Allah protect you always ✨</string>
+    <string name="msg_friday_female">Assalamu Alaikum %s. Wishing you a blessed Friday filled with peace, light, and barakah. May Allah protect you always ✨</string>
+    <string name="msg_friday_unspecified">Assalamu Alaikum %s. Wishing you a blessed Friday filled with peace, light, and barakah. May Allah protect you always ✨</string>
+
+    <string name="msg_eid_male">Assalamu Alaikum %s. Eid Mubarak! Wishing you joy, health, and countless blessings, and may Allah accept all your good deeds 🌸</string>
+    <string name="msg_eid_female">Assalamu Alaikum %s. Eid Mubarak! Wishing you joy, health, and countless blessings, and may Allah accept all your good deeds 🌸</string>
+    <string name="msg_eid_unspecified">Assalamu Alaikum %s. Eid Mubarak! Wishing you joy, health, and countless blessings, and may Allah accept all your good deeds 🌸</string>
+
+    <string name="msg_checkin_male">Assalamu Alaikum %s. Just wanted to check in on you and see how you are doing. Hope to hear from you and see you soon 🤍</string>
+    <string name="msg_checkin_female">Assalamu Alaikum %s. Just wanted to check in on you and see how you are doing. Hope to hear from you and see you soon 🤍</string>
+    <string name="msg_checkin_unspecified">Assalamu Alaikum %s. Just wanted to check in on you and see how you are doing. Hope to hear from you and see you soon 🤍</string>
+
+    <string name="msg_recovery_male">Assalamu Alaikum %s. Wishing you a gentle and speedy recovery. May Allah grant you complete health and well-being 🤲</string>
+    <string name="msg_recovery_female">Assalamu Alaikum %s. Wishing you a gentle and speedy recovery. May Allah grant you complete health and well-being 🤲</string>
+    <string name="msg_recovery_unspecified">Assalamu Alaikum %s. Wishing you a gentle and speedy recovery. May Allah grant you complete health and well-being 🤲</string>
+
+    <string name="msg_general_male">Assalamu Alaikum %s. Hope you are having a peaceful, wonderful day. Always keeping you in my thoughts and duas 🌿</string>
+    <string name="msg_general_female">Assalamu Alaikum %s. Hope you are having a peaceful, wonderful day. Always keeping you in my thoughts and duas 🌿</string>
+    <string name="msg_general_unspecified">Assalamu Alaikum %s. Hope you are having a peaceful, wonderful day. Always keeping you in my thoughts and duas 🌿</string>
 </resources>
 

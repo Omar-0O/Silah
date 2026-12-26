@@ -39,12 +39,7 @@ class SilaWidgetFactory(private val context: Context) : RemoteViewsService.Remot
                     if (relative.lastContactDate == 0L) 0L
                     else relative.lastContactDate + (relative.contactIntervalDays * 86_400_000L)
                 }.thenBy { relative ->
-                    when (relative.relationshipDegree) {
-                        "والدان" -> 1
-                        "أشقاء" -> 2
-                        "أعمام/أخوال" -> 3
-                        else -> 4
-                    }
+                    relative.relationshipDegree.priority
                 }.thenBy { it.name }
             )
         } catch (e: Exception) {
@@ -68,7 +63,7 @@ class SilaWidgetFactory(private val context: Context) : RemoteViewsService.Remot
         val views = RemoteViews(context.packageName, R.layout.sila_widget_item)
 
         views.setTextViewText(R.id.widget_item_name, relative.name)
-        views.setTextViewText(R.id.widget_item_degree, relative.relationshipDegree)
+        views.setTextViewText(R.id.widget_item_degree, relative.relationshipDegree.displayLabel("ar"))
 
         val now = System.currentTimeMillis()
         val statusText = if (relative.lastContactDate == 0L) {

@@ -1,14 +1,20 @@
 package io.github.omar0o.silah.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallMade
-import androidx.compose.material.icons.automirrored.filled.CallReceived
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.PhoneCallback
-import androidx.compose.material.icons.automirrored.filled.PhoneMissed
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,50 +24,30 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.omar0o.silah.ui.theme.CallIncomingColor
-import io.github.omar0o.silah.ui.theme.CallMissedColor
-import io.github.omar0o.silah.ui.theme.CallOutgoingColor
+import io.github.omar0o.silah.data.model.CommunicationType
+import io.github.omar0o.silah.ui.theme.SilaTheme
 
 @Composable
 fun CallLogBadge(
-    logType: String,
+    logType: CommunicationType,
+    lang: String = "ar",
     modifier: Modifier = Modifier
 ) {
-    val isIncoming = logType.contains("واردة", ignoreCase = true)
-    val isOutgoing = logType.contains("صادرة", ignoreCase = true)
-    val isMissed = logType.contains("مفقودة", ignoreCase = true)
-
-    val (bgColor, textColor, label, icon) = when {
-        isIncoming -> Quadruple(
-            CallIncomingColor.copy(alpha = 0.12f),
-            CallIncomingColor,
-            "مكالمة واردة 📲",
-            Icons.AutoMirrored.Filled.CallReceived
-        )
-        isOutgoing -> Quadruple(
-            CallOutgoingColor.copy(alpha = 0.12f),
-            CallOutgoingColor,
-            "مكالمة صادرة 📞",
-            Icons.AutoMirrored.Filled.CallMade
-        )
-        isMissed -> Quadruple(
-            CallMissedColor.copy(alpha = 0.12f),
-            CallMissedColor,
-            "مكالمة مفقودة ❌",
-            Icons.AutoMirrored.Filled.PhoneMissed
-        )
-        else -> Quadruple(
-            Color(0xFFE9CE79).copy(alpha = 0.2f),
-            Color(0xFF8B6B00),
-            logType,
-            Icons.AutoMirrored.Filled.PhoneCallback
-        )
+    val extended = SilaTheme.extendedColors
+    val (bgColor, textColor, icon) = when (logType) {
+        CommunicationType.CALL -> Triple(extended.statusGoodContainer, extended.statusGood, Icons.Default.Call)
+        CommunicationType.WHATSAPP -> Triple(extended.statusGoodContainer, extended.statusGood, Icons.AutoMirrored.Filled.Chat)
+        CommunicationType.MESSAGE -> Triple(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Icons.AutoMirrored.Filled.Chat)
+        CommunicationType.VISIT -> Triple(extended.statusWarmContainer, extended.statusWarm, Icons.Default.People)
+        CommunicationType.GIFT -> Triple(extended.statusDueSoonContainer, extended.statusDueSoon, Icons.Default.CardGiftcard)
+        CommunicationType.OTHER -> Triple(Color.Transparent, MaterialTheme.colorScheme.onSurfaceVariant, Icons.AutoMirrored.Filled.PhoneCallback)
     }
+    val label = logType.displayLabel(lang)
 
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(bgColor)
+            .background(if (bgColor == Color.Transparent) MaterialTheme.colorScheme.surfaceVariant else bgColor)
             .padding(horizontal = 8.dp, vertical = 3.dp)
     ) {
         Row(
@@ -83,5 +69,3 @@ fun CallLogBadge(
         }
     }
 }
-
-private data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

@@ -4,12 +4,21 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
-import android.widget.*
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.RadioGroup
+import android.widget.Spinner
+import android.widget.Switch
 import io.github.omar0o.silah.R
+import io.github.omar0o.silah.core.datastore.UserPreferencesRepository
+import io.github.omar0o.silah.core.datastore.WidgetConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * Shown when the user adds the Silah widget to their home screen.
- * Lets them choose: how many relatives to show, sort order, and status visibility.
+ * Shown when the user adds the Silah widget to their home screen (DataStore-backed).
  */
 class SilaWidgetConfigActivity : Activity() {
 
@@ -18,8 +27,6 @@ class SilaWidgetConfigActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.sila_widget_config)
-
-        // Default RESULT_CANCELED — if user presses back, no widget is added
         setResult(RESULT_CANCELED)
 
         appWidgetId = intent.extras?.getInt(
@@ -32,33 +39,29 @@ class SilaWidgetConfigActivity : Activity() {
             return
         }
 
-        // Load saved prefs for this widget
-        val prefs = getSharedPreferences("sila_widget_prefs", MODE_PRIVATE)
-        val savedCount = prefs.getInt("widget_${appWidgetId}_count", 5)
-        val savedSort = prefs.getString("widget_${appWidgetId}_sort", "due") ?: "due"
-        val savedShowStatus = prefs.getBoolean("widget_${appWidgetId}_show_status", true)
-
-        // Count spinner
+        val prefsRepo = UserPreferencesRepository.from(this)
         val spinner = findViewById<Spinner>(R.id.spinner_count)
         val countOptions = listOf("3", "5", "7", "10")
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, countOptions)
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinner.adapter = adapter
-        spinner.setSelection(countOptions.indexOf(savedCount.toString()).coerceAtLeast(0))
 
-        // Sort radio
         val rgSort = findViewById<RadioGroup>(R.id.rg_sort)
-        when (savedSort) {
-            "due" -> rgSort.check(R.id.rb_sort_due)
-            "degree" -> rgSort.check(R.id.rb_sort_degree)
-            "name" -> rgSort.check(R.id.rb_sort_name)
+        val switchStatus = findViewById<Switch>(R.id.switch_show_status)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            val savedConfig = prefsRepo.getWidgetConfig(appWidgetId)
+            withContext(Dispatchers.Main) {
+                spinner.setSelection(countOptions.indexOf(savedConfig.count.toString()).coerceAtLeast(0))
+                when (savedConfig.sort) {
+                    "due" -> rgSort.check(R.id.rb_sort_due)
+                    "degree" -> rgSort.check(R.id.rb_sort_degree)
+                    "name" -> rgSort.check(R.id.rb_sort_name)
+                }
+                switchStatus.isChecked = savedConfig.showStatus
+            }
         }
 
-        // Show status toggle
-        val switchStatus = findViewById<Switch>(R.id.switch_show_status)
-        switchStatus.isChecked = savedShowStatus
-
-        // Save button
         findViewById<Button>(R.id.btn_save_widget).setOnClickListener {
             val selectedCount = countOptions[spinner.selectedItemPosition].toInt()
             val selectedSort = when (rgSort.checkedRadioButtonId) {
@@ -68,23 +71,22 @@ class SilaWidgetConfigActivity : Activity() {
             }
             val showStatus = switchStatus.isChecked
 
-            // Persist settings
-            prefs.edit().apply {
-                putInt("widget_${appWidgetId}_count", selectedCount)
-                putString("widget_${appWidgetId}_sort", selectedSort)
-                putBoolean("widget_${appWidgetId}_show_status", showStatus)
-                apply()
-            }
+            CoroutineScope(Dispatchers.IO).launch {
+                prefsRepo.saveWidgetConfig(
+                    appWidgetId,
+                    WidgetConfig(count = selectedCount, sort = selectedSort, showStatus = showStatus)
+                )
+                withContext(Dispatchers.Main) {
+                    val appWidgetManager = AppWidgetManager.getInstance(this@SilaWidgetConfigActivity)
+                    SilaAppWidgetProvider.updateAppWidget(this@SilaWidgetConfigActivity, appWidgetManager, appWidgetId)
 
-            // Trigger widget update
-            val appWidgetManager = AppWidgetManager.getInstance(this)
-            SilaAppWidgetProvider.updateAppWidget(this, appWidgetManager, appWidgetId)
-
-            val resultValue = Intent().apply {
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    val resultValue = Intent().apply {
+                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    }
+                    setResult(RESULT_OK, resultValue)
+                    finish()
+                }
             }
-            setResult(RESULT_OK, resultValue)
-            finish()
         }
     }
 }

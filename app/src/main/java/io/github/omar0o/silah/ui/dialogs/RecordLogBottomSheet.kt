@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.omar0o.silah.data.Relative
+import io.github.omar0o.silah.data.model.CommunicationType
 import io.github.omar0o.silah.ui.theme.SoftGold
 import io.github.omar0o.silah.viewmodel.RelativeViewModel
 
@@ -35,14 +36,14 @@ fun RecordLogBottomSheet(
     val context = LocalContext.current
     val view = LocalView.current
     val lang by viewModel.selectedLanguage.collectAsState()
-    var selectedType by remember { mutableStateOf("مكالمة") }
+    var selectedType by remember { mutableStateOf(CommunicationType.CALL) }
     var notes by remember { mutableStateOf("") }
 
     val commTypes = listOf(
-        Triple("مكالمة", androidx.compose.ui.res.stringResource(io.github.omar0o.silah.R.string.comm_type_call), Icons.Default.Call),
-        Triple("زيارة", androidx.compose.ui.res.stringResource(io.github.omar0o.silah.R.string.comm_type_visit), Icons.Default.People),
-        Triple("رسالة", androidx.compose.ui.res.stringResource(io.github.omar0o.silah.R.string.comm_type_message), Icons.AutoMirrored.Filled.Chat),
-        Triple("هدية", androidx.compose.ui.res.stringResource(io.github.omar0o.silah.R.string.comm_type_gift), Icons.Default.Star)
+        Triple(CommunicationType.CALL, androidx.compose.ui.res.stringResource(io.github.omar0o.silah.R.string.comm_type_call), Icons.Default.Call),
+        Triple(CommunicationType.VISIT, androidx.compose.ui.res.stringResource(io.github.omar0o.silah.R.string.comm_type_visit), Icons.Default.People),
+        Triple(CommunicationType.MESSAGE, androidx.compose.ui.res.stringResource(io.github.omar0o.silah.R.string.comm_type_message), Icons.AutoMirrored.Filled.Chat),
+        Triple(CommunicationType.GIFT, androidx.compose.ui.res.stringResource(io.github.omar0o.silah.R.string.comm_type_gift), Icons.Default.Star)
     )
 
     val defaultNote = androidx.compose.ui.res.stringResource(io.github.omar0o.silah.R.string.comm_default_blessed)

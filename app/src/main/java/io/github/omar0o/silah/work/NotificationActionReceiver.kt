@@ -12,19 +12,19 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import androidx.core.app.AlarmManagerCompat
+import io.github.omar0o.silah.R
+import io.github.omar0o.silah.core.util.SilaLogger
 import io.github.omar0o.silah.data.AppDatabase
 import io.github.omar0o.silah.data.CommunicationLog
+import io.github.omar0o.silah.data.RelativeRepository
+import io.github.omar0o.silah.data.model.CommunicationType
 import io.github.omar0o.silah.widget.SilaAppWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Handles interactive action clicks from Kinship notifications:
- * - 📞 Call (dial phone)
- * - 💬 WhatsApp (with pre-filled greeting)
- * - ⏰ Snooze (dismiss + reschedule after 6 hours)
- * - ✅ Mark Contacted (record in DB)
+ * Handles interactive action clicks from Kinship notifications.
  */
 class NotificationActionReceiver : BroadcastReceiver() {
 
@@ -60,7 +60,6 @@ class NotificationActionReceiver : BroadcastReceiver() {
             ACTION_MESSAGE -> {
                 if (phone.isNotBlank()) {
                     val cleanPhone = phone.replace("+", "").replace(" ", "").replace("-", "")
-                    // Pre-filled greeting message
                     val greetingText = "السلام عليكم، اطمنت عليك 🤍"
                     val encodedText = Uri.encode(greetingText)
                     val waIntent = Intent(
@@ -71,8 +70,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     }
                     try {
                         context.startActivity(waIntent)
-                    } catch (e: Exception) {
-                        // Fallback to SMS if WhatsApp is not installed
+                    } catch (_: Exception) {
                         val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$phone")).apply {
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK
                             putExtra("sms_body", greetingText)
@@ -80,14 +78,13 @@ class NotificationActionReceiver : BroadcastReceiver() {
                         try {
                             context.startActivity(smsIntent)
                         } catch (ex: Exception) {
-                            io.github.omar0o.silah.core.util.SilaLogger.e("NotificationActionReceiver", "Failed to launch SMS fallback intent", ex)
+                            SilaLogger.e("NotificationActionReceiver", "Failed to launch SMS fallback intent", ex)
                         }
                     }
                 }
             }
 
             ACTION_SNOOZE -> {
-                // 1. Dismiss the current notification
                 val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 if (notificationId != -1) {
                     notificationManager.cancel(notificationId)
@@ -95,16 +92,14 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     notificationManager.cancel(relativeId + 10000)
                 }
 
-                // 2. Schedule a new alarm after 6 hours
                 if (relativeId != -1) {
                     scheduleSnoozeAlarm(context, relativeId, relativeName, phone)
-
-                    val lang = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
-                        .getString("selected_language", "ar") ?: "ar"
-
                     Handler(Looper.getMainLooper()).post {
-                        val toastMsg = context.getString(io.github.omar0o.silah.R.string.notif_snooze_toast)
-                        Toast.makeText(context, toastMsg, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.notif_snooze_toast),
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 }
             }
@@ -115,28 +110,21 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     CoroutineScope(Dispatchers.IO).launch {
                         try {
                             val db = AppDatabase.getDatabase(context)
-                            val relative = db.relativeDao().getRelativeById(relativeId)
+                            val repository = RelativeRepository(database = db)
                             val now = System.currentTimeMillis()
 
-                            // 1. Insert log
-                            val log = CommunicationLog(
-                                relativeId = relativeId,
-                                type = "مكالمة هاتفية",
-                                notes = "تم تسجيل التواصل من شريط الإشعارات",
-                                timestamp = now
+                            repository.insertLog(
+                                CommunicationLog(
+                                    relativeId = relativeId,
+                                    type = CommunicationType.CALL,
+                                    notes = "تم تسجيل التواصل من شريط الإشعارات",
+                                    timestamp = now
+                                )
                             )
-                            db.communicationLogDao().insertLog(log)
 
-                            // 2. Update relative last contact date
-                            if (relative != null) {
-                                db.relativeDao().updateRelative(relative.copy(lastContactDate = now))
-                            }
-
-                            // 3. Mark notified today and remove from pending check-in confirmation
                             ReminderScheduler.markNotifiedToday(context, relativeId, now)
                             ReminderScheduler.removePendingNotifiedRelative(context, relativeId)
 
-                            // 4. Cancel active notification
                             val notifManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                             if (notificationId != -1) {
                                 notifManager.cancel(notificationId)
@@ -144,10 +132,8 @@ class NotificationActionReceiver : BroadcastReceiver() {
                                 notifManager.cancel(relativeId + 10000)
                             }
 
-                            // 5. Update widgets
                             SilaAppWidgetProvider.triggerWidgetUpdate(context)
 
-                            // 6. Show toast on main thread
                             Handler(Looper.getMainLooper()).post {
                                 Toast.makeText(
                                     context,
@@ -156,7 +142,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                                 ).show()
                             }
                         } catch (e: Exception) {
-                            io.github.omar0o.silah.core.util.SilaLogger.e("NotificationActionReceiver", "Failed to confirm contact from notification", e)
+                            SilaLogger.e("NotificationActionReceiver", "Failed to confirm contact from notification", e)
                         } finally {
                             pendingResult.finish()
                         }
@@ -166,10 +152,6 @@ class NotificationActionReceiver : BroadcastReceiver() {
         }
     }
 
-    /**
-     * Schedules a one-shot alarm to re-trigger the kinship notification after [SilaNotificationHelper.SNOOZE_DURATION_MS].
-     * Uses [SnoozeAlarmReceiver] to fire the snoozed notification.
-     */
     private fun scheduleSnoozeAlarm(
         context: Context,
         relativeId: Int,
@@ -188,7 +170,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
             val pendingIntent = PendingIntent.getBroadcast(
                 context,
-                relativeId + 20000,  // Unique request code for snooze
+                relativeId + 20000,
                 snoozeIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -203,13 +185,13 @@ class NotificationActionReceiver : BroadcastReceiver() {
                         alarmManager, AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent
                     )
                 }
-            } catch (e: SecurityException) {
+            } catch (_: SecurityException) {
                 AlarmManagerCompat.setAndAllowWhileIdle(
                     alarmManager, AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent
                 )
             }
         } catch (e: Exception) {
-            io.github.omar0o.silah.core.util.SilaLogger.e("NotificationActionReceiver", "Failed to schedule snooze alarm", e)
+            SilaLogger.e("NotificationActionReceiver", "Failed to schedule snooze alarm", e)
         }
     }
 }

@@ -35,7 +35,8 @@ import io.github.omar0o.silah.ui.components.SilaEmptyStateView
 import androidx.compose.foundation.border
 import io.github.omar0o.silah.ui.theme.PrimaryGreen
 import io.github.omar0o.silah.ui.theme.SoftGold
-import io.github.omar0o.silah.viewmodel.RelativeStatus
+import io.github.omar0o.silah.data.model.RelativeStatus
+import io.github.omar0o.silah.ui.theme.SilaTheme
 import io.github.omar0o.silah.viewmodel.RelativeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,7 +49,7 @@ fun RelativesTabScreen(
     val allRelatives by viewModel.relatives.collectAsState()
     val filteredRelatives by viewModel.filteredRelatives.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
-    val selectedCategory by viewModel.selectedCategory.collectAsState()
+    val selectedDegreeFilter by viewModel.selectedDegreeFilter.collectAsState()
     val lang by viewModel.selectedLanguage.collectAsState()
 
     val allLogs by viewModel.logs.collectAsState()
@@ -74,7 +75,7 @@ fun RelativesTabScreen(
     val dueRelatives by remember(viewModel) {
         derivedStateOf {
             allRelatives.filter { relative ->
-                viewModel.getRelativeStatus(relative) != RelativeStatus.CONNECTED
+                viewModel.getRelativeStatus(relative) != RelativeStatus.GOOD
             }
         }
     }
@@ -88,8 +89,13 @@ fun RelativesTabScreen(
     val userGender by viewModel.userGender.collectAsState()
     val selectedRelativeForDetail by viewModel.selectedRelativeForDetail.collectAsState()
 
-    // Internal values stay Arabic (used for filtering stored data)
-    val categories = listOf("الكل", "والدان", "أشقاء", "أعمام/أخوال", "أقارب آخرون")
+    val categories = listOf<io.github.omar0o.silah.data.model.RelationshipDegree?>(
+        null,
+        io.github.omar0o.silah.data.model.RelationshipDegree.PARENTS,
+        io.github.omar0o.silah.data.model.RelationshipDegree.SIBLINGS,
+        io.github.omar0o.silah.data.model.RelationshipDegree.UNCLES_AUNTS,
+        io.github.omar0o.silah.data.model.RelationshipDegree.OTHER
+    )
     val categoryLabels = listOf(
         stringResource(io.github.omar0o.silah.R.string.category_all),
         stringResource(io.github.omar0o.silah.R.string.category_parents),
@@ -112,7 +118,7 @@ fun RelativesTabScreen(
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { viewModel.showAddRelativeDialog.value = true },
+                onClick = { viewModel.openAddRelativeDialog() },
                 containerColor = SoftGold,
                 contentColor = Color(0xFF1C221E),
                 shape = RoundedCornerShape(18.dp),
@@ -154,7 +160,7 @@ fun RelativesTabScreen(
                     contentPadding = PaddingValues(horizontal = 2.dp)
                 ) {
                     items(categories.indices.toList()) { i ->
-                        val isSelected = selectedCategory == categories[i]
+                        val isSelected = selectedDegreeFilter == categories[i]
                         val chipBg by animateColorAsState(
                             targetValue = if (isSelected) PrimaryGreen else MaterialTheme.colorScheme.surface,
                             animationSpec = tween(200),
@@ -166,7 +172,7 @@ fun RelativesTabScreen(
                             label = "chip_text_$i"
                         )
                         Surface(
-                            onClick = { viewModel.selectedCategory.value = categories[i] },
+                            onClick = { viewModel.selectedDegreeFilter.value = categories[i] },
                             shape = RoundedCornerShape(50.dp),
                             color = chipBg,
                             border = if (!isSelected) BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)) else null,
@@ -256,7 +262,7 @@ fun RelativesTabScreen(
                             title = stringResource(io.github.omar0o.silah.R.string.no_search_results_title, searchQuery),
                             subtitle = stringResource(io.github.omar0o.silah.R.string.no_search_results_subtitle)
                         )
-                    } else if (selectedCategory != "الكل" && allRelatives.isNotEmpty()) {
+                    } else if (selectedDegreeFilter != null && allRelatives.isNotEmpty()) {
                         SilaEmptyStateView(
                             title = stringResource(io.github.omar0o.silah.R.string.no_category_results_title),
                             subtitle = stringResource(io.github.omar0o.silah.R.string.no_category_results_subtitle)
@@ -266,7 +272,7 @@ fun RelativesTabScreen(
                             lang = lang,
                             onImportContactsClick = launchImportContacts,
                             onAddRelativeClick = {
-                                viewModel.showAddRelativeDialog.value = true
+                                viewModel.openAddRelativeDialog()
                             }
                         )
                     }

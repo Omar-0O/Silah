@@ -41,12 +41,14 @@ import io.github.omar0o.silah.R
  * - Kinship-aware smart hints based on relationship closeness.
  * - Sila Soft UI depth and tactile haptic feedback.
  */
+import io.github.omar0o.silah.data.model.RelationshipDegree
+
 @Composable
 fun ReminderIntervalSelector(
     intervalDays: Int,
     onIntervalChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    relationshipDegree: String? = null,
+    relationshipDegree: RelationshipDegree? = null,
     lang: String = "ar"
 ) {
     val view = LocalView.current
@@ -344,10 +346,10 @@ fun ReminderIntervalSelector(
         }
 
         // Smart Kinship Advice Tip
-        val adviceText = when {
-            relationshipDegree in listOf("والدان", "Parents") -> stringResource(R.string.advice_parents)
-            relationshipDegree in listOf("أشقاء", "Siblings") -> stringResource(R.string.advice_siblings)
-            relationshipDegree in listOf("أعمام/أخوال", "Uncles/Aunts") -> stringResource(R.string.advice_uncles)
+        val adviceText = when (relationshipDegree) {
+            RelationshipDegree.PARENTS -> stringResource(R.string.advice_parents)
+            RelationshipDegree.SIBLINGS -> stringResource(R.string.advice_siblings)
+            RelationshipDegree.UNCLES_AUNTS -> stringResource(R.string.advice_uncles)
             else -> stringResource(R.string.advice_general, intervalDays)
         }
 

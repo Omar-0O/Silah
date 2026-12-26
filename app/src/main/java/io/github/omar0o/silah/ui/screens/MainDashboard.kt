@@ -43,6 +43,7 @@ import io.github.omar0o.silah.ui.dialogs.SupportSilaDialog
 import io.github.omar0o.silah.ui.theme.PrimaryGreen
 import io.github.omar0o.silah.ui.theme.SoftGold
 import io.github.omar0o.silah.core.util.DateUtils
+import io.github.omar0o.silah.viewmodel.RelativeSheetState
 import io.github.omar0o.silah.viewmodel.RelativeViewModel
 import java.text.SimpleDateFormat
 import java.util.*
@@ -72,16 +73,11 @@ fun MainDashboardScreen(
     viewModel: RelativeViewModel,
     onReplayOnboarding: () -> Unit = {}
 ) {
-    val showAddRelativeDialog by viewModel.showAddRelativeDialog.collectAsState()
-    val showEditRelativeDialog by viewModel.showEditRelativeDialog.collectAsState()
-    val showSettingsDialog by viewModel.showSettingsDialog.collectAsState()
-    val showImportContactsDialog by viewModel.showImportContactsDialog.collectAsState()
-    val showRecordLogDialog by viewModel.showRecordLogDialog.collectAsState()
-    val showLogsHistoryDialog by viewModel.showLogsHistoryDialog.collectAsState()
+    val sheetState by viewModel.sheetState.collectAsState()
     val selectedLanguage by viewModel.selectedLanguage.collectAsState()
     val relatives by viewModel.relatives.collectAsState()
-    val showKinshipCheckInDialog by viewModel.showKinshipCheckInDialog.collectAsState()
     val pendingNotifiedRelatives by viewModel.pendingNotifiedRelatives.collectAsState()
+    val appFirstLaunchTime by viewModel.appFirstLaunchTime.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.checkPendingNotifiedRelatives()
@@ -165,83 +161,92 @@ fun MainDashboardScreen(
                 hazeState = hazeState
             )
 
-            // ── Global Dialogs & Bottom Sheets ────────────────────────────────
-            if (showAddRelativeDialog) {
-                AddEditRelativeDialog(
-                    viewModel = viewModel,
-                    relativeToEdit = null,
-                    onDismiss = { viewModel.showAddRelativeDialog.value = false }
-                )
-            }
-            if (showEditRelativeDialog != null) {
-                AddEditRelativeDialog(
-                    viewModel = viewModel,
-                    relativeToEdit = showEditRelativeDialog,
-                    onDismiss = { viewModel.showEditRelativeDialog.value = null }
-                )
-            }
-            if (showSettingsDialog) {
-                SettingsDialog(
-                    viewModel = viewModel,
-                    onDismiss = { viewModel.showSettingsDialog.value = false }
-                )
-            }
-            val currentRecordLog = showRecordLogDialog
-            if (currentRecordLog != null) {
-                RecordLogBottomSheet(
-                    relative = currentRecordLog,
-                    viewModel = viewModel,
-                    onDismiss = { viewModel.showRecordLogDialog.value = null }
-                )
-            }
-            val currentLogsHistory = showLogsHistoryDialog
-            if (currentLogsHistory != null) {
-                LogsHistoryDialog(
-                    relative = currentLogsHistory,
-                    viewModel = viewModel,
-                    onDismiss = { viewModel.showLogsHistoryDialog.value = null }
-                )
-            }
-            val showSupportSilaDialog by viewModel.showSupportSilaDialog.collectAsState()
-            val activeMilestoneDialog by viewModel.activeMilestoneDialog.collectAsState()
+            // ── Global Dialogs & Bottom Sheets (Unified RelativeSheetState) ──
             val logs by viewModel.logs.collectAsState()
+            when (val currentSheet = sheetState) {
+                RelativeSheetState.Closed,
+                is RelativeSheetState.QuickActions,
+                is RelativeSheetState.QuickMessagePicker,
+                is RelativeSheetState.SetReminder,
+                is RelativeSheetState.QrShare,
+                RelativeSheetState.FilterSort,
+                is RelativeSheetState.ConfirmDelete -> Unit
 
-            if (showSupportSilaDialog) {
-                val contactedCount = relatives.count { it.lastContactDate > 0 }
-                val prefs = androidx.compose.ui.platform.LocalContext.current
-                    .getSharedPreferences("silah_prefs", android.content.Context.MODE_PRIVATE)
-                val firstLaunch = prefs.getLong("app_first_launch_time", System.currentTimeMillis())
-                val daysUsingApp = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(
-                    System.currentTimeMillis() - firstLaunch
-                )
+                is RelativeSheetState.AddEditRelative -> {
+                    val target = currentSheet.relativeId?.let { id -> relatives.find { it.id == id } }
+                    AddEditRelativeDialog(
+                        viewModel = viewModel,
+                        relativeToEdit = target,
+                        onDismiss = { viewModel.closeSheet() }
+                    )
+                }
 
-                io.github.omar0o.silah.ui.dialogs.SupportSilaDialog(
-                    contactedCount = contactedCount,
-                    interactionCount = logs.size,
-                    daysUsingApp = daysUsingApp,
-                    lang = selectedLanguage,
-                    onDismiss = { viewModel.showSupportSilaDialog.value = false }
-                )
-            }
+                RelativeSheetState.Settings -> {
+                    SettingsDialog(
+                        viewModel = viewModel,
+                        onDismiss = { viewModel.closeSheet() }
+                    )
+                }
 
-            val currentMilestone = activeMilestoneDialog
-            if (currentMilestone != null) {
-                MilestoneDialog(
-                    milestoneCount = currentMilestone,
-                    onSupportClick = {
-                        viewModel.activeMilestoneDialog.value = null
-                        viewModel.showSupportSilaDialog.value = true
-                    },
-                    onDismiss = { viewModel.activeMilestoneDialog.value = null }
-                )
-            }
+                RelativeSheetState.ImportContacts -> {
+                    ImportContactsDialog(
+                        viewModel = viewModel,
+                        onDismiss = { viewModel.closeSheet() }
+                    )
+                }
 
-            if (showKinshipCheckInDialog && pendingNotifiedRelatives.isNotEmpty()) {
-                KinshipCheckInDialog(
-                    relatives = pendingNotifiedRelatives,
-                    viewModel = viewModel,
-                    onDismiss = { viewModel.dismissKinshipCheckInDialog() }
-                )
+                is RelativeSheetState.RecordLog -> {
+                    relatives.find { it.id == currentSheet.relativeId }?.let { target ->
+                        RecordLogBottomSheet(
+                            relative = target,
+                            viewModel = viewModel,
+                            onDismiss = { viewModel.closeSheet() }
+                        )
+                    }
+                }
+
+                is RelativeSheetState.LogsHistory -> {
+                    relatives.find { it.id == currentSheet.relativeId }?.let { target ->
+                        LogsHistoryDialog(
+                            relative = target,
+                            viewModel = viewModel,
+                            onDismiss = { viewModel.closeSheet() }
+                        )
+                    }
+                }
+
+                RelativeSheetState.SupportSila -> {
+                    val contactedCount = relatives.count { it.lastContactDate > 0 }
+                    val firstLaunch = if (appFirstLaunchTime > 0L) appFirstLaunchTime else System.currentTimeMillis()
+                    val daysUsingApp = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(
+                        (System.currentTimeMillis() - firstLaunch).coerceAtLeast(0L)
+                    )
+                    SupportSilaDialog(
+                        contactedCount = contactedCount,
+                        interactionCount = logs.size,
+                        daysUsingApp = daysUsingApp,
+                        lang = selectedLanguage,
+                        onDismiss = { viewModel.closeSheet() }
+                    )
+                }
+
+                is RelativeSheetState.Milestone -> {
+                    MilestoneDialog(
+                        milestoneCount = currentSheet.milestoneCount,
+                        onSupportClick = { viewModel.openSheet(RelativeSheetState.SupportSila) },
+                        onDismiss = { viewModel.closeSheet() }
+                    )
+                }
+
+                RelativeSheetState.KinshipCheckIn -> {
+                    if (pendingNotifiedRelatives.isNotEmpty()) {
+                        KinshipCheckInDialog(
+                            relatives = pendingNotifiedRelatives,
+                            viewModel = viewModel,
+                            onDismiss = { viewModel.dismissKinshipCheckInDialog() }
+                        )
+                    }
+                }
             }
         }
     }
@@ -313,7 +318,7 @@ fun LogsHistoryDialog(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        CallLogBadge(logType = log.type)
+                                        CallLogBadge(logType = log.type, lang = lang)
                                         Column(horizontalAlignment = Alignment.End) {
                                             Text(
                                                 text = DateUtils.formatRelativeTimeExact(log.timestamp),

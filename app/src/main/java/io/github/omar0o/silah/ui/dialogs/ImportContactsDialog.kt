@@ -63,7 +63,7 @@ fun ImportContactsDialog(
 
     LaunchedEffect(Unit) {
         if (contacts.isEmpty() && !isLoading) {
-            viewModel.fetchDeviceContacts(context)
+            viewModel.fetchDeviceContacts()
         }
     }
 
@@ -338,12 +338,12 @@ private fun ContactSetupInlineForm(
     initialPhone: String,
     viewModel: RelativeViewModel,
     lang: String = "ar",
-    onSave: (degree: String, intervalDays: Int) -> Unit
+    onSave: (degree: io.github.omar0o.silah.data.model.RelationshipDegree, intervalDays: Int) -> Unit
 ) {
     var relationshipDegree by remember { mutableStateOf(viewModel.suggestRelationshipDegree(initialName)) }
     var intervalDays by remember { mutableIntStateOf(7) }
 
-    val degrees = listOf("والدان", "أشقاء", "أعمام/أخوال", "أقارب آخرون")
+    val degrees = io.github.omar0o.silah.data.model.RelationshipDegree.entries
 
     Column(
         modifier = Modifier
@@ -359,7 +359,7 @@ private fun ContactSetupInlineForm(
                 FilterChip(
                     selected = relationshipDegree == degree,
                     onClick = { relationshipDegree = degree },
-                    label = { Text(DateUtils.translateDegree(degree, lang), fontSize = 10.sp) },
+                    label = { Text(degree.displayLabel(lang), fontSize = 10.sp) },
                     shape = RoundedCornerShape(10.dp)
                 )
             }

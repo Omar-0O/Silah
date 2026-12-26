@@ -6,19 +6,21 @@ import javax.inject.Inject
 
 class CalculateRelativeStatusUseCase @Inject constructor() {
 
-    operator fun invoke(relative: Relative): RelativeStatus {
-        if (relative.lastContactDate == 0L) {
-            return RelativeStatus.NEEDS_CONTACT_URGENT
+    operator fun invoke(
+        relative: Relative,
+        nowMillis: Long = System.currentTimeMillis()
+    ): RelativeStatus {
+        if (relative.lastContactDate <= 0L) {
+            return RelativeStatus.WARM
         }
-        val diffMs = System.currentTimeMillis() - relative.lastContactDate
-        val diffDays = (diffMs / (1000 * 60 * 60 * 24)).toInt()
-        val interval = relative.contactIntervalDays
+        val diffMs = (nowMillis - relative.lastContactDate).coerceAtLeast(0L)
+        val diffDays = (diffMs / 86_400_000L).toInt()
+        val interval = relative.contactIntervalDays.coerceAtLeast(1)
 
         return when {
-            diffDays >= interval + 7 -> RelativeStatus.OVERDUE_CRITICAL
-            diffDays >= interval -> RelativeStatus.NEEDS_CONTACT
-            diffDays >= interval / 2 -> RelativeStatus.OK_SOON
-            else -> RelativeStatus.CONNECTED
+            diffDays >= interval -> RelativeStatus.OVERDUE
+            diffDays >= interval / 2 -> RelativeStatus.DUE_SOON
+            else -> RelativeStatus.GOOD
         }
     }
 }

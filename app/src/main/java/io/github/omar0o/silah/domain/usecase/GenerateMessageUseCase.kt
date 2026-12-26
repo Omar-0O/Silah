@@ -1,23 +1,83 @@
 package io.github.omar0o.silah.domain.usecase
 
+import io.github.omar0o.silah.R
+import io.github.omar0o.silah.core.platform.StringProvider
+import io.github.omar0o.silah.data.model.MessageOccasion
+import io.github.omar0o.silah.data.model.RelationshipDegree
+import io.github.omar0o.silah.data.model.RelativeGender
 import javax.inject.Inject
 
-class GenerateMessageUseCase @Inject constructor() {
+/**
+ * Generates warm, localized, gender-aware messages with zero hardcoded copy in Kotlin.
+ */
+class GenerateMessageUseCase @Inject constructor(
+    private val stringProvider: StringProvider
+) {
 
-    operator fun invoke(relativeName: String, relationshipDegree: String, occasion: String): String {
-        val greeting = when (relationshipDegree) {
-            "والدان" -> "تاج رأسي وقرة عيني الغالي $relativeName"
-            "أشقاء" -> "أخي الغالي وسندي $relativeName"
-            "أعمام/أخوال" -> "عمي/خالي العزيز $relativeName"
-            else -> "الغالي $relativeName"
+    operator fun invoke(
+        relativeName: String,
+        relationshipDegree: RelationshipDegree,
+        occasion: MessageOccasion,
+        gender: RelativeGender = RelativeGender.UNSPECIFIED
+    ): String {
+        val greetingRes = when (relationshipDegree) {
+            RelationshipDegree.PARENTS -> when (gender) {
+                RelativeGender.MALE -> R.string.msg_greeting_parent_male
+                RelativeGender.FEMALE -> R.string.msg_greeting_parent_female
+                RelativeGender.UNSPECIFIED -> R.string.msg_greeting_parent_unspecified
+            }
+            RelationshipDegree.SIBLINGS -> when (gender) {
+                RelativeGender.MALE -> R.string.msg_greeting_sibling_male
+                RelativeGender.FEMALE -> R.string.msg_greeting_sibling_female
+                RelativeGender.UNSPECIFIED -> R.string.msg_greeting_sibling_unspecified
+            }
+            RelationshipDegree.UNCLES_AUNTS -> when (gender) {
+                RelativeGender.MALE -> R.string.msg_greeting_uncle_aunt_male
+                RelativeGender.FEMALE -> R.string.msg_greeting_uncle_aunt_female
+                RelativeGender.UNSPECIFIED -> R.string.msg_greeting_uncle_aunt_unspecified
+            }
+            RelationshipDegree.EXTENDED_FAMILY -> when (gender) {
+                RelativeGender.MALE -> R.string.msg_greeting_extended_male
+                RelativeGender.FEMALE -> R.string.msg_greeting_extended_female
+                RelativeGender.UNSPECIFIED -> R.string.msg_greeting_extended_unspecified
+            }
+            RelationshipDegree.OTHER -> when (gender) {
+                RelativeGender.MALE -> R.string.msg_greeting_other_male
+                RelativeGender.FEMALE -> R.string.msg_greeting_other_female
+                RelativeGender.UNSPECIFIED -> R.string.msg_greeting_other_unspecified
+            }
         }
 
-        return when (occasion) {
-            "يوم الجمعة" -> "السلام عليكم ورحمة الله وبركاته يا $greeting. في هذا اليوم المبارك، أسأل الله أن يملأ قلبكم بالنور والسكينة، ويحفظكم من كل مكروه، ويجعل أيامكم بركة ورحمة. جمعة طيبة ومباركة ✨"
-            "عيد الفطر/الأضحى" -> "السلام عليكم ورحمة الله وبركاته يا $greeting. كل عام وأنتم في أحسن حال! أتقدم إليكم بأصدق التهاني بمناسبة العيد، سائلاً الله أن يتقبل منكم الطاعات، وأن يعيده عليكم بالخير والبركة والسرور 🌸"
-            "سؤال عام عن الحال" -> "السلام عليكم يا $greeting. حبيت أطمن على أحوالك وصحتك، عساك بخير ونعمة يارب. مشتاقين نسمع أخباركم الطيبة ونشوفكم قريب جداً. دمت بخير وعافية 🤍"
-            "دعاء بالشفاء" -> "السلام عليكم ورحمة الله وبركاته يا $greeting. ألف سلامة عليك وطهور إن شاء الله، أسأل الله العظيم رب العرش العظيم أن يشفيك شفاءً تاماً لا يغادر سقماً، ويمن عليك بالصحة والعافية وتكون دايماً بخير 🤲"
-            else -> "السلام عليكم يا $greeting. أتمنى لك يوماً طيباً جميلاً مليئاً بالطمأنينة والخير، دمت في حفظ الله ورعايته 🌿"
+        val greeting = stringProvider.getString(greetingRes, relativeName.trim())
+
+        val templateRes = when (occasion) {
+            MessageOccasion.FRIDAY -> when (gender) {
+                RelativeGender.MALE -> R.string.msg_friday_male
+                RelativeGender.FEMALE -> R.string.msg_friday_female
+                RelativeGender.UNSPECIFIED -> R.string.msg_friday_unspecified
+            }
+            MessageOccasion.EID -> when (gender) {
+                RelativeGender.MALE -> R.string.msg_eid_male
+                RelativeGender.FEMALE -> R.string.msg_eid_female
+                RelativeGender.UNSPECIFIED -> R.string.msg_eid_unspecified
+            }
+            MessageOccasion.CHECK_IN -> when (gender) {
+                RelativeGender.MALE -> R.string.msg_checkin_male
+                RelativeGender.FEMALE -> R.string.msg_checkin_female
+                RelativeGender.UNSPECIFIED -> R.string.msg_checkin_unspecified
+            }
+            MessageOccasion.RECOVERY_DUA -> when (gender) {
+                RelativeGender.MALE -> R.string.msg_recovery_male
+                RelativeGender.FEMALE -> R.string.msg_recovery_female
+                RelativeGender.UNSPECIFIED -> R.string.msg_recovery_unspecified
+            }
+            MessageOccasion.GENERAL -> when (gender) {
+                RelativeGender.MALE -> R.string.msg_general_male
+                RelativeGender.FEMALE -> R.string.msg_general_female
+                RelativeGender.UNSPECIFIED -> R.string.msg_general_unspecified
+            }
         }
+
+        return stringProvider.getString(templateRes, greeting)
     }
 }

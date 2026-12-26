@@ -187,7 +187,14 @@ object DateUtils {
     }
 
     /**
-     * Translates relationship degrees to English when needed.
+     * Translates relationship degrees to Arabic or English.
+     */
+    fun translateDegree(degree: io.github.omar0o.silah.data.model.RelationshipDegree, lang: String): String {
+        return degree.displayLabel(lang)
+    }
+
+    /**
+     * Legacy string overload retained for compatibility.
      */
     fun translateDegree(degree: String, lang: String): String {
         if (lang != "en") return degree

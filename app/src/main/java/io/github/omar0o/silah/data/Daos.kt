@@ -28,6 +28,9 @@ interface RelativeDao {
     @Update
     suspend fun updateRelative(relative: Relative)
 
+    @Query("UPDATE relatives SET lastContactDate = :timestamp WHERE id = :relativeId")
+    suspend fun updateLastContactDate(relativeId: Int, timestamp: Long)
+
     @Delete
     suspend fun deleteRelative(relative: Relative)
 }
@@ -44,9 +47,11 @@ interface CommunicationLogDao {
     suspend fun getAllLogsOnce(): List<CommunicationLog>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertLog(log: CommunicationLog)
+    suspend fun insertLog(log: CommunicationLog): Long
 
-    // BUG-02 Fix: Check for duplicate before inserting auto-synced call logs
+    @Query("DELETE FROM communication_logs WHERE id = :logId")
+    suspend fun deleteLogById(logId: Int)
+
     @Query("SELECT COUNT(*) FROM communication_logs WHERE relativeId = :relativeId AND timestamp = :timestamp")
     suspend fun existsLogAt(relativeId: Int, timestamp: Long): Int
 

@@ -26,17 +26,18 @@ private val Context.userDataStore: DataStore<Preferences> by preferencesDataStor
     name = "user_preferences",
     produceMigrations = { context ->
         listOf(
-            SharedPreferencesMigration(context, "app_settings")
+            SharedPreferencesMigration(context, "app_settings"),
+            SharedPreferencesMigration(context, "silah_prefs"),
+            SharedPreferencesMigration(context, "sila_widget_prefs")
         )
     }
 )
 
 @Singleton
-class UserPreferencesRepository @Inject constructor(
+open class UserPreferencesRepository @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) {
-    private val dataStore = context.userDataStore
-    private val legacyPrefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+    private val dataStore: DataStore<Preferences> by lazy { context.applicationContext.userDataStore }
 
     companion object {
         val KEY_DARK_MODE = booleanPreferencesKey("dark_mode")
@@ -56,79 +57,91 @@ class UserPreferencesRepository @Inject constructor(
         val KEY_APP_FIRST_LAUNCH_TIME = longPreferencesKey("app_first_launch_time")
         val KEY_ACHIEVED_MILESTONES = stringSetPreferencesKey("achieved_milestones")
         val KEY_LAST_SUPPORT_PROMPT_TIME = longPreferencesKey("last_support_prompt_time")
+        val KEY_PENDING_NOTIFICATION_IDS = stringSetPreferencesKey("pending_confirmation_relatives")
+        val KEY_LAST_NOTIFIED_DATE = stringPreferencesKey("last_notified_date")
+        val KEY_NOTIFIED_TODAY_IDS = stringSetPreferencesKey("notified_today_ids")
+
+        fun from(context: Context): UserPreferencesRepository =
+            UserPreferencesRepository(context.applicationContext)
+
+        private fun widgetCountKey(widgetId: Int) = intPreferencesKey("widget_${widgetId}_count")
+        private fun widgetSortKey(widgetId: Int) = stringPreferencesKey("widget_${widgetId}_sort")
+        private fun widgetShowStatusKey(widgetId: Int) = booleanPreferencesKey("widget_${widgetId}_show_status")
     }
 
-    val userPreferencesFlow: Flow<UserPreferences> = dataStore.data
-        .catch { exception ->
-            if (exception is IOException) {
-                emit(emptyPreferences())
-            } else {
-                throw exception
+    open val userPreferencesFlow: Flow<UserPreferences> by lazy {
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
             }
-        }
-        .map { preferences ->
-            mapToUserPreferences(preferences)
-        }
+            .map { preferences -> mapToUserPreferences(preferences) }
+    }
 
     private fun mapToUserPreferences(preferences: Preferences): UserPreferences {
         return UserPreferences(
-            isDarkMode = preferences[KEY_DARK_MODE] ?: legacyPrefs.getBoolean("dark_mode", false),
-            selectedLanguage = preferences[KEY_SELECTED_LANGUAGE] ?: legacyPrefs.getString("selected_language", "ar") ?: "ar",
+            isDarkMode = preferences[KEY_DARK_MODE] ?: false,
+            selectedLanguage = preferences[KEY_SELECTED_LANGUAGE] ?: "ar",
             selectedFont = SilaFontOption.fromId(preferences[KEY_SELECTED_FONT]),
-            userName = preferences[KEY_USER_NAME] ?: legacyPrefs.getString("user_name", "") ?: "",
-            userGender = preferences[KEY_USER_GENDER] ?: legacyPrefs.getString("user_gender", "male") ?: "male",
-            userAvatarId = preferences[KEY_USER_AVATAR_ID] ?: legacyPrefs.getString("user_avatar_id", "avatar_01") ?: "avatar_01",
-            userPhotoPath = preferences[KEY_USER_PHOTO_PATH] ?: legacyPrefs.getString("user_photo_path", null),
-            userPhotoTimestamp = preferences[KEY_USER_PHOTO_TS] ?: legacyPrefs.getLong("user_photo_ts", 0L),
-            reminderHour = preferences[KEY_REMINDER_HOUR] ?: legacyPrefs.getInt("reminder_hour", 10),
-            reminderMinute = preferences[KEY_REMINDER_MINUTE] ?: legacyPrefs.getInt("reminder_minute", 0),
-            prefNotifyDueRelatives = preferences[KEY_PREF_NOTIFY_DUE_RELATIVES] ?: legacyPrefs.getBoolean("pref_notify_due_relatives", true),
-            prefNotifyEncouragement = preferences[KEY_PREF_NOTIFY_ENCOURAGEMENT] ?: legacyPrefs.getBoolean("pref_notify_encouragement", true),
-            prefNotifyMonthly = preferences[KEY_PREF_NOTIFY_MONTHLY] ?: legacyPrefs.getBoolean("pref_notify_monthly", true),
-            onboardingDone = preferences[KEY_ONBOARDING_DONE] ?: legacyPrefs.getBoolean("onboarding_done", false),
-            appFirstLaunchTime = preferences[KEY_APP_FIRST_LAUNCH_TIME] ?: legacyPrefs.getLong("app_first_launch_time", 0L),
-            achievedMilestones = preferences[KEY_ACHIEVED_MILESTONES] ?: (legacyPrefs.getStringSet("achieved_milestones", emptySet()) ?: emptySet()),
-            lastSupportPromptTime = preferences[KEY_LAST_SUPPORT_PROMPT_TIME] ?: legacyPrefs.getLong("last_support_prompt_time", 0L)
+            userName = preferences[KEY_USER_NAME] ?: "",
+            userGender = preferences[KEY_USER_GENDER] ?: "male",
+            userAvatarId = preferences[KEY_USER_AVATAR_ID] ?: "avatar_01",
+            userPhotoPath = preferences[KEY_USER_PHOTO_PATH],
+            userPhotoTimestamp = preferences[KEY_USER_PHOTO_TS] ?: 0L,
+            reminderHour = preferences[KEY_REMINDER_HOUR] ?: 19,
+            reminderMinute = preferences[KEY_REMINDER_MINUTE] ?: 0,
+            prefNotifyDueRelatives = preferences[KEY_PREF_NOTIFY_DUE_RELATIVES] ?: true,
+            prefNotifyEncouragement = preferences[KEY_PREF_NOTIFY_ENCOURAGEMENT] ?: true,
+            prefNotifyMonthly = preferences[KEY_PREF_NOTIFY_MONTHLY] ?: true,
+            onboardingDone = preferences[KEY_ONBOARDING_DONE] ?: false,
+            appFirstLaunchTime = preferences[KEY_APP_FIRST_LAUNCH_TIME] ?: 0L,
+            achievedMilestones = preferences[KEY_ACHIEVED_MILESTONES] ?: emptySet(),
+            lastSupportPromptTime = preferences[KEY_LAST_SUPPORT_PROMPT_TIME] ?: 0L,
+            pendingNotifiedRelativeIds = (preferences[KEY_PENDING_NOTIFICATION_IDS] ?: emptySet())
+                .mapNotNull { it.toIntOrNull() }
+                .toSet(),
+            lastNotifiedDate = preferences[KEY_LAST_NOTIFIED_DATE] ?: "",
+            notifiedTodayIds = (preferences[KEY_NOTIFIED_TODAY_IDS] ?: emptySet())
+                .mapNotNull { it.toIntOrNull() }
+                .toSet()
         )
     }
 
-    suspend fun getInitialPreferences(): UserPreferences {
+    open suspend fun getInitialPreferences(): UserPreferences {
         return try {
-            val prefs = dataStore.data.first()
-            mapToUserPreferences(prefs)
-        } catch (e: Exception) {
+            mapToUserPreferences(dataStore.data.first())
+        } catch (_: Exception) {
             UserPreferences()
         }
     }
 
-    suspend fun setDarkMode(enabled: Boolean) {
+    open suspend fun setDarkMode(enabled: Boolean) {
         dataStore.edit { it[KEY_DARK_MODE] = enabled }
-        legacyPrefs.edit().putBoolean("dark_mode", enabled).apply()
     }
 
-    suspend fun setSelectedLanguage(langCode: String) {
+    open suspend fun setSelectedLanguage(langCode: String) {
         dataStore.edit { it[KEY_SELECTED_LANGUAGE] = langCode }
-        legacyPrefs.edit().putString("selected_language", langCode).apply()
     }
 
-    suspend fun setSelectedFont(font: SilaFontOption) {
+    open suspend fun setSelectedFont(font: SilaFontOption) {
         dataStore.edit { it[KEY_SELECTED_FONT] = font.id }
     }
 
-    suspend fun setUserProfile(name: String, gender: String) {
+    open suspend fun setUserProfile(name: String, gender: String) {
         dataStore.edit {
             it[KEY_USER_NAME] = name
             it[KEY_USER_GENDER] = gender
         }
-        legacyPrefs.edit().putString("user_name", name).putString("user_gender", gender).apply()
     }
 
-    suspend fun setUserAvatarId(avatarId: String) {
+    open suspend fun setUserAvatarId(avatarId: String) {
         dataStore.edit { it[KEY_USER_AVATAR_ID] = avatarId }
-        legacyPrefs.edit().putString("user_avatar_id", avatarId).apply()
     }
 
-    suspend fun setUserPhoto(path: String?, timestamp: Long) {
+    open suspend fun setUserPhoto(path: String?, timestamp: Long) {
         dataStore.edit {
             if (path != null) {
                 it[KEY_USER_PHOTO_PATH] = path
@@ -137,57 +150,122 @@ class UserPreferencesRepository @Inject constructor(
             }
             it[KEY_USER_PHOTO_TS] = timestamp
         }
-        if (path != null) {
-            legacyPrefs.edit().putString("user_photo_path", path).putLong("user_photo_ts", timestamp).apply()
-        } else {
-            legacyPrefs.edit().remove("user_photo_path").putLong("user_photo_ts", timestamp).apply()
-        }
     }
 
-    suspend fun setReminderTime(hour: Int, minute: Int) {
+    open suspend fun setReminderTime(hour: Int, minute: Int) {
         dataStore.edit {
             it[KEY_REMINDER_HOUR] = hour
             it[KEY_REMINDER_MINUTE] = minute
         }
-        legacyPrefs.edit().putInt("reminder_hour", hour).putInt("reminder_minute", minute).apply()
     }
 
-    suspend fun setPrefNotifyDueRelatives(enabled: Boolean) {
+    open suspend fun setPrefNotifyDueRelatives(enabled: Boolean) {
         dataStore.edit { it[KEY_PREF_NOTIFY_DUE_RELATIVES] = enabled }
-        legacyPrefs.edit().putBoolean("pref_notify_due_relatives", enabled).apply()
     }
 
-    suspend fun setPrefNotifyEncouragement(enabled: Boolean) {
+    open suspend fun setPrefNotifyEncouragement(enabled: Boolean) {
         dataStore.edit { it[KEY_PREF_NOTIFY_ENCOURAGEMENT] = enabled }
-        legacyPrefs.edit().putBoolean("pref_notify_encouragement", enabled).apply()
     }
 
-    suspend fun setPrefNotifyMonthly(enabled: Boolean) {
+    open suspend fun setPrefNotifyMonthly(enabled: Boolean) {
         dataStore.edit { it[KEY_PREF_NOTIFY_MONTHLY] = enabled }
-        legacyPrefs.edit().putBoolean("pref_notify_monthly", enabled).apply()
     }
 
-    suspend fun setOnboardingDone(done: Boolean) {
+    open suspend fun setOnboardingDone(done: Boolean) {
         dataStore.edit { it[KEY_ONBOARDING_DONE] = done }
-        legacyPrefs.edit().putBoolean("onboarding_done", done).apply()
     }
 
-    suspend fun setAppFirstLaunchTime(time: Long) {
+    open suspend fun setAppFirstLaunchTime(time: Long) {
         dataStore.edit { it[KEY_APP_FIRST_LAUNCH_TIME] = time }
-        legacyPrefs.edit().putLong("app_first_launch_time", time).apply()
     }
 
-    suspend fun addAchievedMilestone(milestoneId: String) {
+    open suspend fun ensureFirstLaunchTimeRecorded(nowMillis: Long = System.currentTimeMillis()): Long {
+        var recorded = nowMillis
+        dataStore.edit { prefs ->
+            val existing = prefs[KEY_APP_FIRST_LAUNCH_TIME] ?: 0L
+            if (existing > 0L) {
+                recorded = existing
+            } else {
+                prefs[KEY_APP_FIRST_LAUNCH_TIME] = nowMillis
+                recorded = nowMillis
+            }
+        }
+        return recorded
+    }
+
+    open suspend fun addAchievedMilestone(milestoneId: String) {
         dataStore.edit {
             val current = it[KEY_ACHIEVED_MILESTONES] ?: emptySet()
             it[KEY_ACHIEVED_MILESTONES] = current + milestoneId
         }
-        val currentSet = legacyPrefs.getStringSet("achieved_milestones", emptySet()) ?: emptySet()
-        legacyPrefs.edit().putStringSet("achieved_milestones", currentSet + milestoneId).apply()
     }
 
-    suspend fun setLastSupportPromptTime(time: Long) {
+    open suspend fun setLastSupportPromptTime(time: Long) {
         dataStore.edit { it[KEY_LAST_SUPPORT_PROMPT_TIME] = time }
-        legacyPrefs.edit().putLong("last_support_prompt_time", time).apply()
+    }
+
+    open suspend fun wasNotifiedToday(relativeId: Int, todayKey: String): Boolean {
+        val prefs = dataStore.data.first()
+        if (prefs[KEY_LAST_NOTIFIED_DATE] != todayKey) return false
+        return (prefs[KEY_NOTIFIED_TODAY_IDS] ?: emptySet()).contains(relativeId.toString())
+    }
+
+    open suspend fun markNotifiedToday(relativeId: Int, todayKey: String) {
+        dataStore.edit { prefs ->
+            val existingIds = if (prefs[KEY_LAST_NOTIFIED_DATE] == todayKey) {
+                prefs[KEY_NOTIFIED_TODAY_IDS] ?: emptySet()
+            } else {
+                emptySet()
+            }
+            prefs[KEY_LAST_NOTIFIED_DATE] = todayKey
+            prefs[KEY_NOTIFIED_TODAY_IDS] = existingIds + relativeId.toString()
+
+            val pending = prefs[KEY_PENDING_NOTIFICATION_IDS] ?: emptySet()
+            prefs[KEY_PENDING_NOTIFICATION_IDS] = pending + relativeId.toString()
+        }
+    }
+
+    open suspend fun addPendingNotifiedRelative(relativeId: Int) {
+        dataStore.edit { prefs ->
+            val current = prefs[KEY_PENDING_NOTIFICATION_IDS] ?: emptySet()
+            prefs[KEY_PENDING_NOTIFICATION_IDS] = current + relativeId.toString()
+        }
+    }
+
+    open suspend fun removePendingNotifiedRelative(relativeId: Int) {
+        dataStore.edit { prefs ->
+            val current = prefs[KEY_PENDING_NOTIFICATION_IDS] ?: emptySet()
+            if (current.contains(relativeId.toString())) {
+                prefs[KEY_PENDING_NOTIFICATION_IDS] = current - relativeId.toString()
+            }
+        }
+    }
+
+    open suspend fun getPendingNotifiedRelativeIds(): Set<Int> {
+        val prefs = dataStore.data.first()
+        return (prefs[KEY_PENDING_NOTIFICATION_IDS] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    open suspend fun clearAllPendingNotifiedRelatives() {
+        dataStore.edit { prefs -> prefs.remove(KEY_PENDING_NOTIFICATION_IDS) }
+    }
+
+    open suspend fun getWidgetConfig(widgetId: Int): WidgetConfig {
+        val prefs = dataStore.data.first()
+        return WidgetConfig(
+            count = prefs[widgetCountKey(widgetId)] ?: 5,
+            sort = prefs[widgetSortKey(widgetId)] ?: "due",
+            showStatus = prefs[widgetShowStatusKey(widgetId)] ?: true
+        )
+    }
+
+    open suspend fun saveWidgetConfig(widgetId: Int, config: WidgetConfig) {
+        dataStore.edit { prefs ->
+            prefs[widgetCountKey(widgetId)] = config.count
+            prefs[widgetSortKey(widgetId)] = config.sort
+            prefs[widgetShowStatusKey(widgetId)] = config.showStatus
+        }
     }
 }

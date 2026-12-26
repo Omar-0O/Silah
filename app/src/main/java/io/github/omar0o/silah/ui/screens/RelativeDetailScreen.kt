@@ -45,7 +45,10 @@ import io.github.omar0o.silah.ui.dialogs.AddEditRelativeDialog
 import io.github.omar0o.silah.ui.dialogs.RecordLogBottomSheet
 import io.github.omar0o.silah.ui.theme.*
 import io.github.omar0o.silah.core.util.DateUtils
-import io.github.omar0o.silah.viewmodel.RelativeStatus
+import io.github.omar0o.silah.data.model.CommunicationType
+import io.github.omar0o.silah.data.model.RelativeStatus
+import io.github.omar0o.silah.ui.theme.SilaTheme
+import io.github.omar0o.silah.viewmodel.RelativeSheetState
 import io.github.omar0o.silah.viewmodel.RelativeViewModel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -72,13 +75,18 @@ fun RelativeDetailScreen(
     val relatives by viewModel.relatives.collectAsState()
     val currentRelative = relatives.find { it.id == relative.id } ?: relative
     val status = viewModel.getRelativeStatus(currentRelative)
-    val statusColor = status.color
+    val extended = SilaTheme.extendedColors
+    val statusColor = when (status) {
+        RelativeStatus.GOOD -> extended.statusGood
+        RelativeStatus.DUE_SOON -> extended.statusDueSoon
+        RelativeStatus.OVERDUE -> extended.statusOverdue
+        RelativeStatus.WARM -> extended.statusWarm
+    }
     val spacing = MaterialTheme.spacing
 
     var showIntervalSheet by remember { mutableStateOf(false) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
-    val showEditRelativeDialog by viewModel.showEditRelativeDialog.collectAsState()
-    val showRecordLogDialog by viewModel.showRecordLogDialog.collectAsState()
+    val sheetState by viewModel.sheetState.collectAsState()
 
     val relativeLogs = remember(allLogs, currentRelative.id) {
         allLogs.filter { it.relativeId == currentRelative.id }.sortedByDescending { it.timestamp }
@@ -134,7 +142,7 @@ fun RelativeDetailScreen(
                     Surface(
                         onClick = {
                             view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                            viewModel.showEditRelativeDialog.value = currentRelative
+                            viewModel.openEditRelativeDialog(currentRelative.id)
                         },
                         shape = SilaShapes.Button,
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
@@ -356,7 +364,7 @@ fun RelativeDetailScreen(
                                 context.startActivity(Intent(Intent.ACTION_VIEW).apply {
                                     data = Uri.parse("https://api.whatsapp.com/send?phone=$formattedPhone")
                                 })
-                                viewModel.recordCommunication(currentRelative.id, "رسالة", "تواصل عبر الواتساب")
+                                viewModel.recordCommunication(currentRelative.id, CommunicationType.WHATSAPP, "تواصل عبر الواتساب")
                             } catch (e: Exception) {
                                 Toast.makeText(
                                     context,
@@ -376,7 +384,7 @@ fun RelativeDetailScreen(
                         borderColor = SoftGold.copy(alpha = 0.35f),
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            viewModel.showRecordLogDialog.value = currentRelative
+                            viewModel.openRecordLogSheet(currentRelative.id)
                         }
                     )
                 }
@@ -801,24 +809,25 @@ fun RelativeDetailScreen(
         }
     }
 
-    // ── Edit Relative Dialog ─────────────────────────────────────────
-    val editTarget = showEditRelativeDialog
-    if (editTarget != null) {
-        AddEditRelativeDialog(
-            viewModel = viewModel,
-            relativeToEdit = editTarget,
-            onDismiss = { viewModel.showEditRelativeDialog.value = null }
-        )
-    }
-
-    // ── Record Log Bottom Sheet ──────────────────────────────────────
-    val logTarget = showRecordLogDialog
-    if (logTarget != null) {
-        RecordLogBottomSheet(
-            relative = logTarget,
-            viewModel = viewModel,
-            onDismiss = { viewModel.showRecordLogDialog.value = null }
-        )
+    // ── Edit Relative Dialog / Record Log Sheet (Unified RelativeSheetState) ──
+    when (val currentSheet = sheetState) {
+        is RelativeSheetState.AddEditRelative -> {
+            val editTarget = currentSheet.relativeId?.let { id -> relatives.find { it.id == id } } ?: currentRelative
+            AddEditRelativeDialog(
+                viewModel = viewModel,
+                relativeToEdit = editTarget,
+                onDismiss = { viewModel.closeSheet() }
+            )
+        }
+        is RelativeSheetState.RecordLog -> {
+            val logTarget = relatives.find { it.id == currentSheet.relativeId } ?: currentRelative
+            RecordLogBottomSheet(
+                relative = logTarget,
+                viewModel = viewModel,
+                onDismiss = { viewModel.closeSheet() }
+            )
+        }
+        else -> Unit
     }
 }
 
@@ -924,17 +933,20 @@ private fun TimelineItem(
     lang: String,
     isLast: Boolean
 ) {
-    val logTypeColor = when {
-        log.type.contains("اتصال") || log.type.contains("call", ignoreCase = true) -> Color(0xFF1B5E20)
-        log.type.contains("رسالة") || log.type.contains("message", ignoreCase = true) -> Color(0xFF1565C0)
-        log.type.contains("زيارة") || log.type.contains("visit", ignoreCase = true) -> Color(0xFF6A1B9A)
-        else -> Color(0xFF5D4037)
+    val extended = SilaTheme.extendedColors
+    val logTypeColor = when (log.type) {
+        CommunicationType.CALL, CommunicationType.WHATSAPP -> extended.statusGood
+        CommunicationType.MESSAGE -> MaterialTheme.colorScheme.secondary
+        CommunicationType.VISIT -> extended.statusWarm
+        CommunicationType.GIFT -> extended.statusDueSoon
+        CommunicationType.OTHER -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    val logEmoji = when {
-        log.type.contains("اتصال") || log.type.contains("واردة") || log.type.contains("صادرة") -> "📞"
-        log.type.contains("رسالة") -> "💬"
-        log.type.contains("زيارة") -> "🤝"
-        else -> "📝"
+    val logEmoji = when (log.type) {
+        CommunicationType.CALL -> "📞"
+        CommunicationType.WHATSAPP, CommunicationType.MESSAGE -> "💬"
+        CommunicationType.VISIT -> "🤝"
+        CommunicationType.GIFT -> "🎁"
+        CommunicationType.OTHER -> "📝"
     }
 
     Row(
@@ -989,7 +1001,7 @@ private fun TimelineItem(
                         color = logTypeColor.copy(alpha = 0.12f)
                     ) {
                         Text(
-                            text = log.type,
+                            text = log.type.displayLabel(lang),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = logTypeColor,
@@ -1033,9 +1045,8 @@ private fun TimelineItem(
 }
 
 private fun statusEmoji(status: RelativeStatus) = when (status) {
-    RelativeStatus.CONNECTED            -> "✅"
-    RelativeStatus.OK_SOON              -> "🕐"
-    RelativeStatus.NEEDS_CONTACT        -> "🔔"
-    RelativeStatus.OVERDUE_CRITICAL     -> "❤️"
-    RelativeStatus.NEEDS_CONTACT_URGENT -> "🌿"
+    RelativeStatus.GOOD     -> "✅"
+    RelativeStatus.DUE_SOON -> "🕐"
+    RelativeStatus.OVERDUE  -> "🔔"
+    RelativeStatus.WARM     -> "🌿"
 }

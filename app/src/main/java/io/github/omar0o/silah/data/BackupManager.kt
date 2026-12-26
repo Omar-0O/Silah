@@ -2,6 +2,10 @@ package io.github.omar0o.silah.data
 
 import android.content.Context
 import android.net.Uri
+import io.github.omar0o.silah.data.model.CommunicationType
+import io.github.omar0o.silah.data.model.RelationshipDegree
+import io.github.omar0o.silah.data.model.RelativeGender
+import io.github.omar0o.silah.data.model.TemplateCategory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -11,13 +15,12 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * BackupManager — handles full data export/import as a portable JSON file.
- * Uses Android Storage Access Framework (SAF) — no server needed.
- * User can save the file to Google Drive, local storage, WhatsApp, etc.
+ * BackupManager — handles full data export/import as a portable JSON file via Android SAF.
+ * Supports importing both legacy v2 backups (Arabic strings) and v3 backups (enum names + gender).
  */
 object BackupManager {
 
-    private const val BACKUP_VERSION = 1
+    private const val BACKUP_VERSION = 2
 
     data class BackupResult(
         val success: Boolean,
@@ -25,10 +28,6 @@ object BackupManager {
         val relativesCount: Int = 0,
         val logsCount: Int = 0
     )
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // EXPORT: Room → JSON → File URI (chosen by user via SAF)
-    // ─────────────────────────────────────────────────────────────────────────
 
     suspend fun exportToUri(
         context: Context,
@@ -55,25 +54,25 @@ object BackupManager {
         }
     }
 
-    private fun buildBackupJson(
+    internal fun buildBackupJson(
         relatives: List<Relative>,
         logs: List<CommunicationLog>,
         templates: List<QuickTemplate>
     ): String {
         val root = JSONObject().apply {
             put("backupVersion", BACKUP_VERSION)
-            put("appName", "صِلَةِ")
+            put("appName", "صِلَة")
             put("exportedAt", System.currentTimeMillis())
             put("exportedAtReadable", SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.forLanguageTag("ar")).format(Date()))
 
-            // Relatives
             put("relatives", JSONArray().apply {
                 relatives.forEach { r ->
                     put(JSONObject().apply {
                         put("id", r.id)
                         put("name", r.name)
                         put("phone", r.phone)
-                        put("relationshipDegree", r.relationshipDegree)
+                        put("relationshipDegree", r.relationshipDegree.name)
+                        put("gender", r.gender.name)
                         put("lastContactDate", r.lastContactDate)
                         put("contactIntervalDays", r.contactIntervalDays)
                         put("notes", r.notes)
@@ -81,37 +80,31 @@ object BackupManager {
                 }
             })
 
-            // Communication Logs
             put("communicationLogs", JSONArray().apply {
                 logs.forEach { l ->
                     put(JSONObject().apply {
                         put("id", l.id)
                         put("relativeId", l.relativeId)
-                        put("type", l.type)
+                        put("type", l.type.name)
                         put("timestamp", l.timestamp)
                         put("notes", l.notes)
                     })
                 }
             })
 
-            // Templates
             put("quickTemplates", JSONArray().apply {
                 templates.forEach { t ->
                     put(JSONObject().apply {
                         put("id", t.id)
                         put("title", t.title)
                         put("content", t.content)
-                        put("category", t.category)
+                        put("category", t.category.name)
                     })
                 }
             })
         }
-        return root.toString(2) // pretty-printed JSON
+        return root.toString(2)
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // IMPORT: File URI → JSON → Room (merge, not replace)
-    // ─────────────────────────────────────────────────────────────────────────
 
     suspend fun importFromUri(
         context: Context,
@@ -128,15 +121,13 @@ object BackupManager {
 
             val root = JSONObject(jsonString)
 
-            // Validate backup file
             if (!root.has("relatives") || !root.has("backupVersion")) {
-                return@withContext BackupResult(false, "الملف المختار ليس نسخة احتياطية صالحة من تطبيق صِلَةِ")
+                return@withContext BackupResult(false, "الملف المختار ليس نسخة احتياطية صالحة من تطبيق صِلَة")
             }
 
             var importedRelatives = 0
             var importedLogs = 0
 
-            // Import Relatives and build ID mapping for logs
             val relativesArray = root.getJSONArray("relatives")
             val existingRelatives = relativeDao.getAllRelativesOnce()
             val existingPhones = existingRelatives.map { it.phone }.toSet()
@@ -157,9 +148,10 @@ object BackupManager {
                         Relative(
                             name = obj.getString("name"),
                             phone = phone,
-                            relationshipDegree = obj.getString("relationshipDegree"),
-                            lastContactDate = obj.getLong("lastContactDate"),
-                            contactIntervalDays = obj.getInt("contactIntervalDays"),
+                            relationshipDegree = RelationshipDegree.fromLegacy(obj.optString("relationshipDegree")),
+                            gender = RelativeGender.fromLegacy(obj.optString("gender")),
+                            lastContactDate = obj.optLong("lastContactDate", 0L),
+                            contactIntervalDays = obj.optInt("contactIntervalDays", 14),
                             notes = obj.optString("notes", "")
                         )
                     )
@@ -175,22 +167,36 @@ object BackupManager {
                 }
             }
 
-            // Import Logs using mapped relative IDs
             val logsArray = root.optJSONArray("communicationLogs") ?: JSONArray()
             for (i in 0 until logsArray.length()) {
                 val obj = logsArray.getJSONObject(i)
                 val oldRelId = obj.getInt("relativeId")
-                // BUG-03 Fix: skip logs with no ID mapping to avoid orphan data
                 val targetRelId = oldToNewIdMap[oldRelId] ?: continue
                 communicationLogDao.insertLog(
                     CommunicationLog(
                         relativeId = targetRelId,
-                        type = obj.getString("type"),
+                        type = CommunicationType.fromLegacy(obj.optString("type")),
                         timestamp = obj.getLong("timestamp"),
                         notes = obj.optString("notes", "")
                     )
                 )
                 importedLogs++
+            }
+
+            val templatesArray = root.optJSONArray("quickTemplates") ?: JSONArray()
+            if (templatesArray.length() > 0 && onConflict == ImportConflictStrategy.REPLACE_ALL) {
+                val importedTemplates = mutableListOf<QuickTemplate>()
+                for (i in 0 until templatesArray.length()) {
+                    val obj = templatesArray.getJSONObject(i)
+                    importedTemplates.add(
+                        QuickTemplate(
+                            title = obj.getString("title"),
+                            content = obj.getString("content"),
+                            category = TemplateCategory.fromLegacy(obj.optString("category"))
+                        )
+                    )
+                }
+                quickTemplateDao.insertTemplates(importedTemplates)
             }
 
             BackupResult(
@@ -205,13 +211,12 @@ object BackupManager {
     }
 
     enum class ImportConflictStrategy {
-        MERGE_NEW_ONLY,   // الإضافة فقط — الأرقام الموجودة تُتجاهل (الافتراضي)
-        REPLACE_ALL       // الاستبدال الكامل
+        MERGE_NEW_ONLY,
+        REPLACE_ALL
     }
 
-    /** Suggested filename for the backup */
     fun suggestedFileName(): String {
-        val date = SimpleDateFormat("yyyy-MM-dd", Locale.forLanguageTag("ar")).format(Date())
+        val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         return "silah_backup_$date.json"
     }
 }

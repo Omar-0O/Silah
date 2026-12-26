@@ -1,39 +1,48 @@
 package io.github.omar0o.silah.viewmodel
 
-import android.app.Application
-import android.content.Context
 import android.net.Uri
-import android.provider.ContactsContract
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omar0o.silah.core.datastore.UserPreferencesRepository
-import io.github.omar0o.silah.ui.theme.SilaFontOption
+import io.github.omar0o.silah.core.platform.DailyReminderManager
+import io.github.omar0o.silah.core.platform.DeviceContactReader
+import io.github.omar0o.silah.core.platform.UserPhotoStorage
+import io.github.omar0o.silah.core.platform.WidgetUpdater
+import io.github.omar0o.silah.core.util.DateUtils
 import io.github.omar0o.silah.core.util.SilaLogger
-import io.github.omar0o.silah.data.AppDatabase
 import io.github.omar0o.silah.data.BackupManager
-import io.github.omar0o.silah.data.CallLogManager
 import io.github.omar0o.silah.data.CommunicationLog
 import io.github.omar0o.silah.data.FamilyMemory
 import io.github.omar0o.silah.data.QuickTemplate
 import io.github.omar0o.silah.data.Relative
 import io.github.omar0o.silah.data.RelativeRepository
+import io.github.omar0o.silah.data.UndoableCommunication
+import io.github.omar0o.silah.data.model.CommunicationType
 import io.github.omar0o.silah.data.model.DeviceContact
+import io.github.omar0o.silah.data.model.MessageOccasion
+import io.github.omar0o.silah.data.model.RelationshipDegree
+import io.github.omar0o.silah.data.model.RelativeGender
 import io.github.omar0o.silah.data.model.RelativeStatus
-import io.github.omar0o.silah.domain.usecase.*
-import io.github.omar0o.silah.work.ReminderScheduler
-import io.github.omar0o.silah.widget.SilaAppWidgetProvider
-import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.omar0o.silah.domain.usecase.BackupRestoreUseCase
+import io.github.omar0o.silah.domain.usecase.CalculateRelativeStatusUseCase
+import io.github.omar0o.silah.domain.usecase.ClassifyRelationshipUseCase
+import io.github.omar0o.silah.domain.usecase.GenerateMessageUseCase
+import io.github.omar0o.silah.domain.usecase.GetFilteredRelativesUseCase
+import io.github.omar0o.silah.ui.theme.SilaFontOption
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.io.File
-import java.io.FileOutputStream
 import java.util.Calendar
 import javax.inject.Inject
-
-typealias RelativeStatus = io.github.omar0o.silah.data.model.RelativeStatus
-typealias DeviceContact = io.github.omar0o.silah.data.model.DeviceContact
 
 sealed interface AppAction {
     data object ExportBackup : AppAction
@@ -41,45 +50,26 @@ sealed interface AppAction {
     data object PickContact : AppAction
 }
 
+/**
+ * Pure [ViewModel] (no [android.app.Application] / Context reference) — 100% JVM unit-testable.
+ */
 @HiltViewModel
 class RelativeViewModel @Inject constructor(
-    application: Application,
     private val repository: RelativeRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val getFilteredRelativesUseCase: GetFilteredRelativesUseCase,
     private val calculateRelativeStatusUseCase: CalculateRelativeStatusUseCase,
     private val backupRestoreUseCase: BackupRestoreUseCase,
-    private val manageRemindersUseCase: ManageRemindersUseCase,
     private val classifyRelationshipUseCase: ClassifyRelationshipUseCase,
-    private val generateMessageUseCase: GenerateMessageUseCase
-) : AndroidViewModel(application) {
+    private val generateMessageUseCase: GenerateMessageUseCase,
+    private val widgetUpdater: WidgetUpdater,
+    private val reminderManager: DailyReminderManager,
+    private val userPhotoStorage: UserPhotoStorage,
+    private val deviceContactReader: DeviceContactReader
+) : ViewModel() {
 
-    // Secondary constructor for testing compatibility
-    constructor(application: Application) : this(
-        application = application,
-        repository = RelativeRepository(
-            AppDatabase.getDatabase(application).relativeDao(),
-            AppDatabase.getDatabase(application).communicationLogDao(),
-            AppDatabase.getDatabase(application).quickTemplateDao(),
-            AppDatabase.getDatabase(application).familyMemoryDao()
-        ),
-        userPreferencesRepository = UserPreferencesRepository(application),
-        getFilteredRelativesUseCase = GetFilteredRelativesUseCase(),
-        calculateRelativeStatusUseCase = CalculateRelativeStatusUseCase(),
-        backupRestoreUseCase = BackupRestoreUseCase(
-            RelativeRepository(
-                AppDatabase.getDatabase(application).relativeDao(),
-                AppDatabase.getDatabase(application).communicationLogDao(),
-                AppDatabase.getDatabase(application).quickTemplateDao(),
-                AppDatabase.getDatabase(application).familyMemoryDao()
-            )
-        ),
-        manageRemindersUseCase = ManageRemindersUseCase(application),
-        classifyRelationshipUseCase = ClassifyRelationshipUseCase(),
-        generateMessageUseCase = GenerateMessageUseCase()
-    )
-
-    private val prefs = application.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+    @androidx.annotation.VisibleForTesting
+    internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 
     // Raw database state flows
     val relatives: StateFlow<List<Relative>> = repository.allRelatives
@@ -95,75 +85,61 @@ class RelativeViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val streakDays: StateFlow<Int> = logs.combine(relatives) { logsList, _ ->
-        io.github.omar0o.silah.core.util.DateUtils.calculateStreak(logsList.map { it.timestamp })
+        DateUtils.calculateStreak(logsList.map { it.timestamp })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     val last7DaysActivity: StateFlow<List<Boolean>> = logs.combine(relatives) { logsList, _ ->
-        io.github.omar0o.silah.core.util.DateUtils.getLast7DaysActivity(logsList.map { it.timestamp })
+        DateUtils.getLast7DaysActivity(logsList.map { it.timestamp })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), List(7) { false })
 
     // Search & Filter state
     val searchQuery = MutableStateFlow("")
-    val selectedCategory = MutableStateFlow("الكل")
+    val selectedDegreeFilter = MutableStateFlow<RelationshipDegree?>(null)
 
     val filteredRelatives: StateFlow<List<Relative>> = getFilteredRelativesUseCase(
         relatives = relatives,
         query = searchQuery,
-        category = selectedCategory
+        degreeFilter = selectedDegreeFilter
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // UI Dialog & Navigation Triggers
-    val showAddRelativeDialog = MutableStateFlow(false)
-    val showEditRelativeDialog = MutableStateFlow<Relative?>(null)
-    val showSettingsDialog = MutableStateFlow(false)
-    val showImportContactsDialog = MutableStateFlow(false)
-    val showRecordLogDialog = MutableStateFlow<Relative?>(null)
-    val showLogsHistoryDialog = MutableStateFlow<Relative?>(null)
-    val showQuickTemplatesDialog = MutableStateFlow<Relative?>(null)
-    val showSetReminderDialog = MutableStateFlow<Relative?>(null)
-    val showSupportSilaDialog = MutableStateFlow(false)
-    val activeMilestoneDialog = MutableStateFlow<Int?>(null)
-    val showWhyKinshipScreen = MutableStateFlow(false)
-    val showKinshipCheckInDialog = MutableStateFlow(false)
+    // Unified Modal / Dialog / BottomSheet State (replaces ~14 separate dialog flows)
+    private val _sheetState = MutableStateFlow<RelativeSheetState>(RelativeSheetState.Closed)
+    val sheetState: StateFlow<RelativeSheetState> = _sheetState.asStateFlow()
+
+    // Navigation & Check-in state
     val pendingNotifiedRelatives = MutableStateFlow<List<Relative>>(emptyList())
     val selectedRelativeForDetail = MutableStateFlow<Relative?>(null)
+    val showWhyKinshipScreen = MutableStateFlow(false)
 
-    // User Preferences
-    val isDarkMode = MutableStateFlow(prefs.getBoolean("dark_mode", false))
-    val selectedLanguage = MutableStateFlow(prefs.getString("selected_language", "ar") ?: "ar")
+    // Undo support for quick-connected / logged communication actions
+    private val _lastUndoableCommunication = MutableStateFlow<UndoableCommunication?>(null)
+    val lastUndoableCommunication: StateFlow<UndoableCommunication?> = _lastUndoableCommunication.asStateFlow()
+
+    // User Preferences (100% DataStore-backed)
+    val isDarkMode = MutableStateFlow(false)
+    val selectedLanguage = MutableStateFlow("ar")
     val selectedFont = MutableStateFlow(SilaFontOption.ALMARAI)
-    val prefNotifyDueRelatives = MutableStateFlow(prefs.getBoolean("pref_notify_due_relatives", true))
-    val prefNotifyEncouragement = MutableStateFlow(prefs.getBoolean("pref_notify_encouragement", true))
-    val prefNotifyMonthly = MutableStateFlow(prefs.getBoolean("pref_notify_monthly", true))
-    val reminderHour = MutableStateFlow(prefs.getInt("reminder_hour", 10))
-    val reminderMinute = MutableStateFlow(prefs.getInt("reminder_minute", 0))
-    val userName = MutableStateFlow(prefs.getString("user_name", "") ?: "")
-    val userGender = MutableStateFlow(prefs.getString("user_gender", "male") ?: "male")
-    val userAvatarId = MutableStateFlow(prefs.getString("user_avatar_id", "avatar_01") ?: "avatar_01")
-    val userPhotoPath = MutableStateFlow(prefs.getString("user_photo_path", null))
-    val userPhotoTimestamp = MutableStateFlow(prefs.getLong("user_photo_ts", 0L))
+    val prefNotifyDueRelatives = MutableStateFlow(true)
+    val prefNotifyEncouragement = MutableStateFlow(true)
+    val prefNotifyMonthly = MutableStateFlow(true)
+    val reminderHour = MutableStateFlow(19)
+    val reminderMinute = MutableStateFlow(0)
+    val userName = MutableStateFlow("")
+    val userGender = MutableStateFlow("male")
+    val userAvatarId = MutableStateFlow("avatar_01")
+    val userPhotoPath = MutableStateFlow<String?>(null)
+    val userPhotoTimestamp = MutableStateFlow(0L)
+    val onboardingDone = MutableStateFlow(false)
+    val appFirstLaunchTime = MutableStateFlow(0L)
     val backupResult = MutableStateFlow<BackupManager.BackupResult?>(null)
 
-    // Device contacts state
+    // Device contacts / native picker state
     val deviceContacts = MutableStateFlow<List<DeviceContact>>(emptyList())
     val isLoadingContacts = MutableStateFlow(false)
     val pickedContactName = MutableStateFlow("")
     val pickedContactPhone = MutableStateFlow("")
     val hasPendingPickedContact = MutableStateFlow(false)
 
-    fun onContactPicked(name: String, phone: String) {
-        pickedContactName.value = name
-        pickedContactPhone.value = phone
-        hasPendingPickedContact.value = true
-    }
-
-    fun clearPickedContact() {
-        pickedContactName.value = ""
-        pickedContactPhone.value = ""
-        hasPendingPickedContact.value = false
-    }
-
-    // Navigation & Activity Actions
     private val actionChannel = Channel<AppAction>(Channel.BUFFERED)
     val appActions = actionChannel.receiveAsFlow()
 
@@ -183,34 +159,83 @@ class RelativeViewModel @Inject constructor(
                 userAvatarId.value = p.userAvatarId
                 userPhotoPath.value = p.userPhotoPath
                 userPhotoTimestamp.value = p.userPhotoTimestamp
+                onboardingDone.value = p.onboardingDone
+                appFirstLaunchTime.value = p.appFirstLaunchTime
             }
         }
+        viewModelScope.launch {
+            val recorded = userPreferencesRepository.ensureFirstLaunchTimeRecorded()
+            if (appFirstLaunchTime.value == 0L) {
+                appFirstLaunchTime.value = recorded
+            }
+        }
+    }
+
+    // Sheet State Transitions
+    fun openSheet(state: RelativeSheetState) {
+        _sheetState.value = state
+    }
+
+    fun closeSheet() {
+        _sheetState.value = RelativeSheetState.Closed
+    }
+
+    fun openAddRelativeDialog() = openSheet(RelativeSheetState.AddEditRelative(relativeId = null))
+    fun openEditRelativeDialog(relativeId: Int) = openSheet(RelativeSheetState.AddEditRelative(relativeId = relativeId))
+    fun openSettingsDialog() = openSheet(RelativeSheetState.Settings)
+    fun closeSettingsDialog() {
+        if (_sheetState.value == RelativeSheetState.Settings) closeSheet()
+    }
+    fun openSupportSilaDialog() = openSheet(RelativeSheetState.SupportSila)
+    fun openRecordLogSheet(relativeId: Int) = openSheet(RelativeSheetState.RecordLog(relativeId))
+    fun openLogsHistorySheet(relativeId: Int) = openSheet(RelativeSheetState.LogsHistory(relativeId))
+    fun dismissKinshipCheckInDialog() {
+        if (_sheetState.value == RelativeSheetState.KinshipCheckIn) closeSheet()
+    }
+
+    fun markOnboardingDone() {
+        onboardingDone.value = true
+        viewModelScope.launch { userPreferencesRepository.setOnboardingDone(true) }
+    }
+
+    fun onContactPicked(name: String, phone: String) {
+        pickedContactName.value = name
+        pickedContactPhone.value = phone
+        hasPendingPickedContact.value = true
+    }
+
+    fun clearPickedContact() {
+        pickedContactName.value = ""
+        pickedContactPhone.value = ""
+        hasPendingPickedContact.value = false
     }
 
     // CRUD for Relatives
     fun addRelative(
         name: String,
         phone: String,
-        relationshipDegree: String,
+        relationshipDegree: RelationshipDegree,
         intervalDays: Int,
         notes: String = "",
-        photoUri: String? = null
+        photoUri: String? = null,
+        gender: RelativeGender = RelativeGender.UNSPECIFIED
     ) {
         searchQuery.value = ""
-        selectedCategory.value = "الكل"
-        viewModelScope.launch(Dispatchers.IO) {
+        selectedDegreeFilter.value = null
+        viewModelScope.launch(ioDispatcher) {
             val relative = Relative(
                 name = name.trim(),
                 phone = phone.trim(),
-                relationshipDegree = relationshipDegree.trim(),
+                relationshipDegree = relationshipDegree,
                 contactIntervalDays = intervalDays,
                 notes = notes.trim(),
-                photoUri = photoUri
+                photoUri = photoUri,
+                gender = gender
             )
             val id = repository.insertRelative(relative)
             val inserted = relative.copy(id = id.toInt())
-            manageRemindersUseCase.scheduleReminderForRelative(inserted)
-            SilaAppWidgetProvider.triggerWidgetUpdate(getApplication())
+            reminderManager.scheduleReminderForRelative(inserted)
+            widgetUpdater.refreshWidgets()
         }
     }
 
@@ -218,80 +243,102 @@ class RelativeViewModel @Inject constructor(
         original: Relative,
         newName: String,
         newPhone: String,
-        newDegree: String,
+        newDegree: RelationshipDegree,
         newIntervalDays: Int,
-        newNotes: String
+        newNotes: String,
+        newGender: RelativeGender = original.gender
     ) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             val updated = original.copy(
                 name = newName.trim(),
                 phone = newPhone.trim(),
-                relationshipDegree = newDegree.trim(),
+                relationshipDegree = newDegree,
                 contactIntervalDays = newIntervalDays,
-                notes = newNotes.trim()
+                notes = newNotes.trim(),
+                gender = newGender
             )
             repository.updateRelative(updated)
-            manageRemindersUseCase.scheduleReminderForRelative(updated)
-            SilaAppWidgetProvider.triggerWidgetUpdate(getApplication())
+            reminderManager.scheduleReminderForRelative(updated)
+            widgetUpdater.refreshWidgets()
         }
     }
 
     fun deleteRelative(relative: Relative) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             repository.deleteRelative(relative)
-            manageRemindersUseCase.cancelReminderForRelative(relative.id)
-            SilaAppWidgetProvider.triggerWidgetUpdate(getApplication())
+            reminderManager.cancelReminderForRelative(relative.id)
+            widgetUpdater.refreshWidgets()
         }
     }
 
     fun updateRelativeInterval(relative: Relative, newIntervalDays: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             val updated = relative.copy(contactIntervalDays = newIntervalDays)
             repository.updateRelative(updated)
-            manageRemindersUseCase.scheduleReminderForRelative(updated)
-            SilaAppWidgetProvider.triggerWidgetUpdate(getApplication())
+            reminderManager.scheduleReminderForRelative(updated)
+            widgetUpdater.refreshWidgets()
         }
     }
 
     // Use Case Delegations
     fun getRelativeStatus(relative: Relative): RelativeStatus = calculateRelativeStatusUseCase(relative)
-    fun suggestRelationshipDegree(name: String): String = classifyRelationshipUseCase(name)
-    fun generateLocalSmartMessage(name: String, degree: String, occasion: String): String =
-        generateMessageUseCase(name, degree, occasion)
 
-    fun scheduleReminderForRelative(relative: Relative) = manageRemindersUseCase.scheduleReminderForRelative(relative)
-    fun cancelReminderForRelative(relativeId: Int) = manageRemindersUseCase.cancelReminderForRelative(relativeId)
-    fun setupDueNotificationsWorker() = manageRemindersUseCase.setupDueNotificationsWorker()
+    fun suggestRelationshipDegree(name: String): RelationshipDegree = classifyRelationshipUseCase(name)
+
+    fun generateLocalSmartMessage(
+        name: String,
+        degree: RelationshipDegree,
+        occasion: MessageOccasion,
+        gender: RelativeGender = RelativeGender.UNSPECIFIED
+    ): String = generateMessageUseCase(name, degree, occasion, gender)
+
+    fun scheduleReminderForRelative(relative: Relative) = reminderManager.scheduleReminderForRelative(relative)
+    fun cancelReminderForRelative(relativeId: Int) = reminderManager.cancelReminderForRelative(relativeId)
+    fun setupDueNotificationsWorker() = reminderManager.setupDueNotificationsWorker()
 
     // Backup
-    fun exportBackup(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
+    fun exportBackup(context: android.content.Context, uri: Uri) {
+        viewModelScope.launch(ioDispatcher) {
             backupResult.value = backupRestoreUseCase.exportBackup(
                 context, uri, relatives.value, logs.value, templates.value
             )
         }
     }
 
-    fun importBackup(context: Context, uri: Uri, strategy: BackupManager.ImportConflictStrategy = BackupManager.ImportConflictStrategy.MERGE_NEW_ONLY) {
-        viewModelScope.launch(Dispatchers.IO) {
+    fun importBackup(
+        context: android.content.Context,
+        uri: Uri,
+        strategy: BackupManager.ImportConflictStrategy = BackupManager.ImportConflictStrategy.MERGE_NEW_ONLY
+    ) {
+        viewModelScope.launch(ioDispatcher) {
             val result = backupRestoreUseCase.importBackup(context, uri, strategy)
             backupResult.value = result
-            if (result.success) SilaAppWidgetProvider.triggerWidgetUpdate(getApplication())
+            if (result.success) widgetUpdater.refreshWidgets()
         }
     }
 
-    fun clearBackupResult() { backupResult.value = null }
+    fun clearBackupResult() {
+        backupResult.value = null
+    }
+
     fun suggestedBackupName(): String = BackupManager.suggestedFileName()
 
-    // Navigation & Dialog Helpers
-    fun selectRelativeForDetail(relative: Relative) { selectedRelativeForDetail.value = relative }
-    fun clearSelectedRelative() { selectedRelativeForDetail.value = null }
-    fun openWhyKinshipScreen() { showWhyKinshipScreen.value = true }
-    fun closeWhyKinshipScreen() { showWhyKinshipScreen.value = false }
-    fun openSettingsDialog() { showSettingsDialog.value = true }
-    fun closeSettingsDialog() { showSettingsDialog.value = false }
-    fun openSupportSilaDialog() { showSupportSilaDialog.value = true }
-    fun openAddRelativeDialog() { showAddRelativeDialog.value = true }
+    // Navigation Helpers
+    fun selectRelativeForDetail(relative: Relative) {
+        selectedRelativeForDetail.value = relative
+    }
+
+    fun clearSelectedRelative() {
+        selectedRelativeForDetail.value = null
+    }
+
+    fun openWhyKinshipScreen() {
+        showWhyKinshipScreen.value = true
+    }
+
+    fun closeWhyKinshipScreen() {
+        showWhyKinshipScreen.value = false
+    }
 
     fun selectRelativeById(id: Int) {
         viewModelScope.launch {
@@ -307,6 +354,7 @@ class RelativeViewModel @Inject constructor(
     fun triggerContactPicker() { viewModelScope.launch { actionChannel.send(AppAction.PickContact) } }
     fun launchContactPicker() { triggerContactPicker() }
 
+    // Preferences
     fun toggleDarkMode(enabled: Boolean) {
         isDarkMode.value = enabled
         viewModelScope.launch { userPreferencesRepository.setDarkMode(enabled) }
@@ -325,17 +373,21 @@ class RelativeViewModel @Inject constructor(
     fun updateReminderTime(hour: Int, minute: Int) {
         reminderHour.value = hour
         reminderMinute.value = minute
-        viewModelScope.launch { userPreferencesRepository.setReminderTime(hour, minute) }
-        ReminderScheduler.scheduleDailyReminder(getApplication())
+        viewModelScope.launch {
+            userPreferencesRepository.setReminderTime(hour, minute)
+            reminderManager.scheduleDailyReminder()
+        }
     }
 
     fun toggleNotifyDueRelatives(enabled: Boolean) {
         prefNotifyDueRelatives.value = enabled
-        viewModelScope.launch { userPreferencesRepository.setPrefNotifyDueRelatives(enabled) }
-        if (enabled) {
-            ReminderScheduler.scheduleDailyReminder(getApplication())
-        } else {
-            ReminderScheduler.cancelDailyReminder(getApplication())
+        viewModelScope.launch {
+            userPreferencesRepository.setPrefNotifyDueRelatives(enabled)
+            if (enabled) {
+                reminderManager.scheduleDailyReminder()
+            } else {
+                reminderManager.cancelDailyReminder()
+            }
         }
     }
 
@@ -361,21 +413,13 @@ class RelativeViewModel @Inject constructor(
     }
 
     fun setUserPhoto(uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             try {
-                val app = getApplication<Application>()
-                val inputStream = app.contentResolver.openInputStream(uri) ?: return@launch
-                val file = File(app.filesDir, "user_photo_${System.currentTimeMillis()}.jpg")
-                val outputStream = FileOutputStream(file)
-                inputStream.use { input ->
-                    outputStream.use { output ->
-                        input.copyTo(output)
-                    }
-                }
-                val ts = System.currentTimeMillis()
-                userPhotoPath.value = file.absolutePath
+                val saved = userPhotoStorage.saveUserPhoto(uri) ?: return@launch
+                val (path, ts) = saved
+                userPhotoPath.value = path
                 userPhotoTimestamp.value = ts
-                viewModelScope.launch { userPreferencesRepository.setUserPhoto(file.absolutePath, ts) }
+                userPreferencesRepository.setUserPhoto(path, ts)
             } catch (e: Exception) {
                 SilaLogger.e("RelativeViewModel", "Failed to save user photo", e)
             }
@@ -383,85 +427,100 @@ class RelativeViewModel @Inject constructor(
     }
 
     fun removeUserPhoto() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             try {
-                val currentPath = userPhotoPath.value
-                if (currentPath != null) {
-                    val file = File(currentPath)
-                    if (file.exists()) file.delete()
-                }
+                userPhotoStorage.deleteUserPhoto(userPhotoPath.value)
                 val ts = System.currentTimeMillis()
                 userPhotoPath.value = null
                 userPhotoTimestamp.value = ts
                 userAvatarId.value = "avatar_01"
-                viewModelScope.launch {
-                    userPreferencesRepository.setUserPhoto(null, ts)
-                    userPreferencesRepository.setUserAvatarId("avatar_01")
-                }
+                userPreferencesRepository.setUserPhoto(null, ts)
+                userPreferencesRepository.setUserAvatarId("avatar_01")
             } catch (e: Exception) {
                 SilaLogger.e("RelativeViewModel", "Failed to remove user photo", e)
             }
         }
     }
 
-    fun recordCommunication(relativeId: Int, type: String, notes: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val log = CommunicationLog(relativeId = relativeId, type = type, notes = notes, timestamp = System.currentTimeMillis())
-            repository.insertLog(log)
-            SilaAppWidgetProvider.triggerWidgetUpdate(getApplication())
+    // Atomic Communication Logging + Undo
+    fun recordCommunication(
+        relativeId: Int,
+        type: CommunicationType,
+        notes: String = "",
+        timestamp: Long = System.currentTimeMillis()
+    ) {
+        viewModelScope.launch(ioDispatcher) {
+            val token = repository.recordCommunication(
+                relativeId = relativeId,
+                type = type,
+                notes = notes,
+                timestamp = timestamp
+            )
+            _lastUndoableCommunication.value = token
+            widgetUpdater.refreshWidgets()
         }
+    }
+
+    fun undoLastCommunication() {
+        val token = _lastUndoableCommunication.value ?: return
+        _lastUndoableCommunication.value = null
+        viewModelScope.launch(ioDispatcher) {
+            repository.undoCommunication(token)
+            widgetUpdater.refreshWidgets()
+        }
+    }
+
+    fun clearUndoableCommunication() {
+        _lastUndoableCommunication.value = null
     }
 
     fun getLogsForRelative(relativeId: Int) = repository.getLogsForRelative(relativeId)
 
-    fun confirmContactedFromDialog(relativeId: Int, notes: String = "تم تأكيد التواصل عند فتح التطبيق") {
-        viewModelScope.launch(Dispatchers.IO) {
+    fun confirmContactedFromDialog(
+        relativeId: Int,
+        notes: String = "تم تأكيد التواصل عند فتح التطبيق"
+    ) {
+        viewModelScope.launch(ioDispatcher) {
             val relative = repository.getRelativeById(relativeId) ?: return@launch
-            repository.insertLog(CommunicationLog(relativeId = relativeId, type = "تواصل مؤكد", notes = notes, timestamp = System.currentTimeMillis()))
-            ReminderScheduler.removePendingNotifiedRelative(getApplication(), relativeId)
-            SilaAppWidgetProvider.triggerWidgetUpdate(getApplication())
+            val token = repository.recordCommunication(
+                relativeId = relative.id,
+                type = CommunicationType.CALL,
+                notes = notes
+            )
+            _lastUndoableCommunication.value = token
+            userPreferencesRepository.removePendingNotifiedRelative(relativeId)
+            widgetUpdater.refreshWidgets()
         }
     }
 
-    fun dismissKinshipCheckInDialog() {
-        showKinshipCheckInDialog.value = false
-    }
-
     fun confirmAllContactedFromDialog() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             val now = System.currentTimeMillis()
             val currentPending = pendingNotifiedRelatives.value
-            val context = getApplication<Application>()
 
             for (relative in currentPending) {
-                val log = CommunicationLog(
+                repository.recordCommunication(
                     relativeId = relative.id,
-                    type = "مكالمة هاتفية",
+                    type = CommunicationType.CALL,
                     notes = "تم تأكيد التواصل عند فتح التطبيق",
                     timestamp = now
                 )
-                repository.insertLog(log)
-                repository.updateRelative(relative.copy(lastContactDate = now))
-                ReminderScheduler.removePendingNotifiedRelative(context, relative.id)
+                userPreferencesRepository.removePendingNotifiedRelative(relative.id)
             }
 
-            SilaAppWidgetProvider.triggerWidgetUpdate(context)
+            widgetUpdater.refreshWidgets()
             pendingNotifiedRelatives.value = emptyList()
-            showKinshipCheckInDialog.value = false
+            dismissKinshipCheckInDialog()
         }
     }
 
     fun checkPendingNotifiedRelatives() {
-        checkPendingNotifiedRelatives(getApplication())
-    }
-
-    fun checkPendingNotifiedRelatives(context: Context) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             try {
-                val pendingIds = ReminderScheduler.getPendingNotifiedRelativeIds(context)
+                val pendingIds = userPreferencesRepository.getPendingNotifiedRelativeIds()
                 if (pendingIds.isEmpty()) {
                     pendingNotifiedRelatives.value = emptyList()
-                    showKinshipCheckInDialog.value = false
+                    dismissKinshipCheckInDialog()
                     return@launch
                 }
 
@@ -479,48 +538,25 @@ class RelativeViewModel @Inject constructor(
                 }
 
                 pendingNotifiedRelatives.value = uncontactedPending
-                showKinshipCheckInDialog.value = uncontactedPending.isNotEmpty()
+                if (uncontactedPending.isNotEmpty()) {
+                    openSheet(RelativeSheetState.KinshipCheckIn)
+                } else {
+                    dismissKinshipCheckInDialog()
+                }
             } catch (e: Exception) {
                 SilaLogger.e("RelativeViewModel", "Failed to check pending relatives", e)
             }
         }
     }
 
-    fun fetchDeviceContacts(context: Context) {
-        viewModelScope.launch(Dispatchers.IO) {
+    fun fetchDeviceContacts() {
+        viewModelScope.launch(ioDispatcher) {
             isLoadingContacts.value = true
-            val contactsList = mutableListOf<DeviceContact>()
-            val uri = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
-            val projection = arrayOf(
-                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-                ContactsContract.CommonDataKinds.Phone.NUMBER,
-                ContactsContract.CommonDataKinds.Phone.PHOTO_URI
-            )
-
             try {
-                context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
-                    val nameIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
-                    val numberIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-                    val photoUriIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_URI)
-                    while (cursor.moveToNext()) {
-                        if (nameIndex != -1 && numberIndex != -1) {
-                            val name = cursor.getString(nameIndex)?.trim() ?: ""
-                            val number = cursor.getString(numberIndex)?.trim() ?: ""
-                            val photoUri = if (photoUriIndex != -1) cursor.getString(photoUriIndex) else null
-                            if (name.isNotEmpty() && number.isNotEmpty()) {
-                                contactsList.add(DeviceContact(name = name, phone = number, isGoogle = false, photoUri = photoUri))
-                            }
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                SilaLogger.e("RelativeViewModel", "Failed to query contacts", e)
+                deviceContacts.value = deviceContactReader.readContacts()
+            } finally {
+                isLoadingContacts.value = false
             }
-
-            deviceContacts.value = contactsList
-                .distinctBy { CallLogManager.normalizePhoneNumber(it.phone).ifEmpty { it.phone } }
-                .sortedBy { it.name }
-            isLoadingContacts.value = false
         }
     }
 }

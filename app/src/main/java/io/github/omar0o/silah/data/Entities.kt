@@ -1,43 +1,67 @@
 package io.github.omar0o.silah.data
 
-import androidx.compose.runtime.Immutable
 import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
+import io.github.omar0o.silah.data.model.CommunicationType
+import io.github.omar0o.silah.data.model.RelationshipDegree
+import io.github.omar0o.silah.data.model.RelativeGender
+import io.github.omar0o.silah.data.model.TemplateCategory
 
-@Immutable
 @Entity(tableName = "relatives")
 data class Relative(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,
     val phone: String,
-    val relationshipDegree: String, // e.g., "والدان", "أشقاء", "أعمام/أخوال", "أقارب آخرون"
-    val lastContactDate: Long = 0, // Timestamp in milliseconds
-    val contactIntervalDays: Int = 14, // Reminder every X days
+    val relationshipDegree: RelationshipDegree,
+    val lastContactDate: Long = 0,
+    val contactIntervalDays: Int = 14,
     val notes: String = "",
-    val photoUri: String? = null
+    val photoUri: String? = null,
+    val gender: RelativeGender = RelativeGender.UNSPECIFIED
 )
 
-@Immutable
-@Entity(tableName = "communication_logs")
+@Entity(
+    tableName = "communication_logs",
+    foreignKeys = [
+        ForeignKey(
+            entity = Relative::class,
+            parentColumns = ["id"],
+            childColumns = ["relativeId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["relativeId"])]
+)
 data class CommunicationLog(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val relativeId: Int,
-    val type: String, // e.g., "اتصال", "رسالة", "زيارة"
+    val type: CommunicationType,
     val timestamp: Long = System.currentTimeMillis(),
     val notes: String = ""
 )
 
-@Immutable
 @Entity(tableName = "quick_templates")
 data class QuickTemplate(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val title: String,
     val content: String,
-    val category: String // e.g., "تهنئة", "يوم الجمعة", "مناسبات"
+    val category: TemplateCategory
 )
 
-@Immutable
-@Entity(tableName = "family_memories")
+@Entity(
+    tableName = "family_memories",
+    foreignKeys = [
+        ForeignKey(
+            entity = Relative::class,
+            parentColumns = ["id"],
+            childColumns = ["relativeId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["relativeId"])]
+)
 data class FamilyMemory(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val relativeId: Int,

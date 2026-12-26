@@ -144,7 +144,7 @@ fun UserProfileDialog(
 
                     // Left side: Settings & Close Buttons
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { viewModel.showSettingsDialog.value = true }) {
+                        IconButton(onClick = { viewModel.openSettingsDialog() }) {
                             Icon(
                                 imageVector = Icons.Default.Settings,
                                 contentDescription = "الإعدادات",

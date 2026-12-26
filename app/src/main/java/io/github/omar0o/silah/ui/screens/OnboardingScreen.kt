@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.omar0o.silah.R
+import io.github.omar0o.silah.viewmodel.RelativeSheetState
 import io.github.omar0o.silah.viewmodel.RelativeViewModel
 
 data class OnboardingItem(
@@ -53,8 +54,7 @@ fun OnboardingScreen(
     val selectedLanguage by viewModel.selectedLanguage.collectAsState()
     val savedName by viewModel.userName.collectAsState()
     val savedGender by viewModel.userGender.collectAsState()
-    val showAddRelativeDialog by viewModel.showAddRelativeDialog.collectAsState()
-    val showImportContactsDialog by viewModel.showImportContactsDialog.collectAsState()
+    val sheetState by viewModel.sheetState.collectAsState()
 
     var nameInput by remember { mutableStateOf(savedName) }
     var genderInput by remember { mutableStateOf(savedGender) }
@@ -286,7 +286,7 @@ fun OnboardingScreen(
                                     currentPage++
                                 }
                                 pages - 1 -> {
-                                    viewModel.showImportContactsDialog.value = false
+                                    viewModel.closeSheet()
                                     onFinished()
                                 }
                                 else -> currentPage++
@@ -328,19 +328,21 @@ fun OnboardingScreen(
         }
     }
 
-    if (showAddRelativeDialog) {
-        io.github.omar0o.silah.ui.dialogs.AddEditRelativeDialog(
-            viewModel = viewModel,
-            relativeToEdit = null,
-            onDismiss = { viewModel.showAddRelativeDialog.value = false }
-        )
-    }
-
-    if (showImportContactsDialog) {
-        io.github.omar0o.silah.ui.dialogs.ImportContactsDialog(
-            viewModel = viewModel,
-            onDismiss = { viewModel.showImportContactsDialog.value = false }
-        )
+    when (sheetState) {
+        is RelativeSheetState.AddEditRelative -> {
+            io.github.omar0o.silah.ui.dialogs.AddEditRelativeDialog(
+                viewModel = viewModel,
+                relativeToEdit = null,
+                onDismiss = { viewModel.closeSheet() }
+            )
+        }
+        RelativeSheetState.ImportContacts -> {
+            io.github.omar0o.silah.ui.dialogs.ImportContactsDialog(
+                viewModel = viewModel,
+                onDismiss = { viewModel.closeSheet() }
+            )
+        }
+        else -> Unit
     }
 }
 

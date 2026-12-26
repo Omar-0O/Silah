@@ -1,6 +1,5 @@
 package io.github.omar0o.silah.core.navigation
 
-import android.content.Context
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -10,8 +9,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.NavHostController
@@ -34,10 +31,7 @@ fun SilaNavGraph(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Route.Splash.route
 ) {
-    val context = LocalContext.current
-    val prefs = remember(context) {
-        context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
-    }
+    val onboardingDone by viewModel.onboardingDone.collectAsState()
 
     NavHost(
         navController = navController,
@@ -71,11 +65,6 @@ fun SilaNavGraph(
         composable(Route.Splash.route) {
             SplashScreen(
                 onFinished = {
-                    val onboardingDone = try {
-                        prefs.getBoolean("onboarding_done", false)
-                    } catch (e: Exception) {
-                        false
-                    }
                     val targetRoute = if (onboardingDone) Route.Dashboard.route else Route.Onboarding.route
                     navController.navigate(targetRoute) {
                         popUpTo(Route.Splash.route) { inclusive = true }
@@ -89,7 +78,7 @@ fun SilaNavGraph(
             OnboardingScreen(
                 viewModel = viewModel,
                 onFinished = {
-                    prefs.edit().putBoolean("onboarding_done", true).apply()
+                    viewModel.markOnboardingDone()
                     navController.navigate(Route.Dashboard.route) {
                         popUpTo(Route.Onboarding.route) { inclusive = true }
                     }

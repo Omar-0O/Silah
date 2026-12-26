@@ -1,13 +1,13 @@
 package io.github.omar0o.silah.viewmodel
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.omar0o.silah.core.platform.WidgetUpdater
 import io.github.omar0o.silah.data.CommunicationLog
 import io.github.omar0o.silah.data.Relative
 import io.github.omar0o.silah.data.RelativeRepository
-import io.github.omar0o.silah.widget.SilaAppWidgetProvider
-import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.omar0o.silah.data.model.CommunicationType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,9 +16,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RelativeDetailViewModel @Inject constructor(
-    application: Application,
-    private val repository: RelativeRepository
-) : AndroidViewModel(application) {
+    private val repository: RelativeRepository,
+    private val widgetUpdater: WidgetUpdater
+) : ViewModel() {
 
     val selectedRelativeForDetail = MutableStateFlow<Relative?>(null)
 
@@ -30,20 +30,22 @@ class RelativeDetailViewModel @Inject constructor(
         selectedRelativeForDetail.value = null
     }
 
-    fun getLogsForRelative(relativeId: Int): Flow<List<CommunicationLog>> {
-        return repository.getLogsForRelative(relativeId)
-    }
+    fun getLogsForRelative(relativeId: Int): Flow<List<CommunicationLog>> =
+        repository.getLogsForRelative(relativeId)
 
-    fun recordCommunication(relativeId: Int, type: String, notes: String) {
+    fun recordCommunication(
+        relativeId: Int,
+        type: CommunicationType,
+        notes: String
+    ) {
         viewModelScope.launch(Dispatchers.IO) {
-            val log = CommunicationLog(
+            repository.recordCommunication(
                 relativeId = relativeId,
                 type = type,
                 notes = notes,
                 timestamp = System.currentTimeMillis()
             )
-            repository.insertLog(log)
-            SilaAppWidgetProvider.triggerWidgetUpdate(getApplication())
+            widgetUpdater.refreshWidgets()
         }
     }
 }
