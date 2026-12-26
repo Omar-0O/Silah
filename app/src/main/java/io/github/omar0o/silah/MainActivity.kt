@@ -19,7 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import io.github.omar0o.silah.ui.screens.AppNavigation
-import io.github.omar0o.silah.ui.theme.MyApplicationTheme
+import io.github.omar0o.silah.ui.theme.SilaTheme
 import io.github.omar0o.silah.viewmodel.RelativeViewModel
 
 import android.app.Activity
@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val isDarkMode by viewModel.isDarkMode.collectAsState()
             val selectedLanguage by viewModel.selectedLanguage.collectAsState()
+            val selectedFont by viewModel.selectedFont.collectAsState()
             val backupResult by viewModel.backupResult.collectAsState()
             val layoutDirection = if (selectedLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
 
@@ -166,7 +167,7 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.ui.platform.LocalContext provides localizedContext,
                 LocalLayoutDirection provides layoutDirection
             ) {
-                MyApplicationTheme(darkTheme = isDarkMode, fontName = "Almarai") {
+                SilaTheme(darkTheme = isDarkMode, fontOption = selectedFont) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background

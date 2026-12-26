@@ -2,168 +2,207 @@ package io.github.omar0o.silah.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.googlefonts.GoogleFont
-import androidx.compose.ui.text.googlefonts.Font
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import io.github.omar0o.silah.R
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Google Font Provider
+// Silah (صِلَة) — 100% Local Bundled Arabic Font Families
+// Zero network / Google Play Services dependency; crisp in Roborazzi JVM tests.
 // ─────────────────────────────────────────────────────────────────────────────
-val fontProvider = GoogleFont.Provider(
-    providerAuthority = "com.google.android.gms.fonts",
-    providerPackage   = "com.google.android.gms",
-    certificates      = R.array.com_google_android_gms_fonts_certs
-)
 
-val AlmaraiLocalFontFamily = FontFamily(
-    androidx.compose.ui.text.font.Font(R.font.almarai_light, weight = FontWeight.Light),
-    androidx.compose.ui.text.font.Font(R.font.almarai_regular, weight = FontWeight.Normal),
-    androidx.compose.ui.text.font.Font(R.font.almarai_bold, weight = FontWeight.Bold),
-    androidx.compose.ui.text.font.Font(R.font.almarai_extrabold, weight = FontWeight.ExtraBold)
-)
+enum class SilaFontOption(
+    val id: String,
+    val displayNameAr: String,
+    val displayNameEn: String
+) {
+    ALMARAI(
+        id = "almarai",
+        displayNameAr = "المراعي (Almarai)",
+        displayNameEn = "Almarai"
+    ),
+    CAIRO(
+        id = "cairo",
+        displayNameAr = "القاهرة (Cairo)",
+        displayNameEn = "Cairo"
+    ),
+    IBM_PLEX_ARABIC(
+        id = "ibm_plex_arabic",
+        displayNameAr = "آي بي إم بليكس (IBM Plex)",
+        displayNameEn = "IBM Plex Sans Arabic"
+    ),
+    TAJAWAL(
+        id = "tajawal",
+        displayNameAr = "تجوال (Tajawal)",
+        displayNameEn = "Tajawal"
+    );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Dynamic font family loader
-// ─────────────────────────────────────────────────────────────────────────────
-fun getFontFamily(fontName: String = "Almarai"): FontFamily {
-    if (fontName == "Almarai") return AlmaraiLocalFontFamily
+    fun label(lang: String): String = if (lang == "en") displayNameEn else displayNameAr
 
-    val googleFontName = when (fontName) {
-        "Cairo"      -> "Cairo"
-        "Readex Pro" -> "Readex Pro"
-        "Tajawal"    -> "Tajawal"
-        "Lemonada"   -> "Lemonada"
-        else         -> "Almarai"
+    companion object {
+        fun fromId(id: String?): SilaFontOption {
+            val normalized = id?.trim()?.lowercase() ?: return ALMARAI
+            return when (normalized) {
+                "almarai" -> ALMARAI
+                "cairo" -> CAIRO
+                "ibm_plex_arabic", "ibm plex", "ibm plex sans arabic", "ibm_plex" -> IBM_PLEX_ARABIC
+                "tajawal" -> TAJAWAL
+                else -> entries.firstOrNull { it.id == normalized } ?: ALMARAI
+            }
+        }
     }
-    val font = GoogleFont(googleFontName)
-    return FontFamily(
-        Font(googleFont = font, fontProvider = fontProvider, weight = FontWeight.Light),
-        Font(googleFont = font, fontProvider = fontProvider, weight = FontWeight.Normal),
-        Font(googleFont = font, fontProvider = fontProvider, weight = FontWeight.Medium),
-        Font(googleFont = font, fontProvider = fontProvider, weight = FontWeight.SemiBold),
-        Font(googleFont = font, fontProvider = fontProvider, weight = FontWeight.Bold),
-        Font(googleFont = font, fontProvider = fontProvider, weight = FontWeight.ExtraBold)
-    )
 }
 
+val AlmaraiFontFamily = FontFamily(
+    Font(R.font.almarai_light, weight = FontWeight.Light),
+    Font(R.font.almarai_regular, weight = FontWeight.Normal),
+    Font(R.font.almarai_bold, weight = FontWeight.Bold),
+    Font(R.font.almarai_extrabold, weight = FontWeight.ExtraBold)
+)
+
+val CairoFontFamily = FontFamily(
+    Font(R.font.cairo_regular, weight = FontWeight.Normal),
+    Font(R.font.cairo_medium, weight = FontWeight.Medium),
+    Font(R.font.cairo_bold, weight = FontWeight.Bold)
+)
+
+val IbmPlexArabicFontFamily = FontFamily(
+    Font(R.font.ibm_plex_sans_arabic_regular, weight = FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_arabic_medium, weight = FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_arabic_bold, weight = FontWeight.Bold)
+)
+
+val TajawalFontFamily = FontFamily(
+    Font(R.font.tajawal_regular, weight = FontWeight.Normal),
+    Font(R.font.tajawal_medium, weight = FontWeight.Medium),
+    Font(R.font.tajawal_bold, weight = FontWeight.Bold)
+)
+
+fun SilaFontOption.toFontFamily(): FontFamily = when (this) {
+    SilaFontOption.ALMARAI -> AlmaraiFontFamily
+    SilaFontOption.CAIRO -> CairoFontFamily
+    SilaFontOption.IBM_PLEX_ARABIC -> IbmPlexArabicFontFamily
+    SilaFontOption.TAJAWAL -> TajawalFontFamily
+}
+
+fun getFontFamily(fontName: String = SilaFontOption.ALMARAI.id): FontFamily =
+    SilaFontOption.fromId(fontName).toFontFamily()
+
+/**
+ * Enables tabular (monospaced) numerals so counters, dates, and badges stay aligned.
+ */
+fun TextStyle.withTabularNumbers(): TextStyle = copy(fontFeatureSettings = "tnum")
+
 // ─────────────────────────────────────────────────────────────────────────────
-// Typography — tuned for Arabic & English readability
-// Based on Material 3 type scale + micro-adjustments for warmth & elegance
+// Typography Scale — Aligned with Figma Design System v2.1 (Foundations 0:1)
 // ─────────────────────────────────────────────────────────────────────────────
 fun getTypography(fontFamily: FontFamily): Typography {
     return Typography(
-        // Large display — hero text
         displayLarge = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.Light,
-            fontSize     = 54.sp,
-            lineHeight   = 66.sp,
-            letterSpacing = (-0.02).em
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 48.sp,
+            lineHeight = 60.sp,
+            letterSpacing = (-0.015).em
         ),
         displayMedium = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.Light,
-            fontSize     = 42.sp,
-            lineHeight   = 52.sp,
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 36.sp,
+            lineHeight = 46.sp,
             letterSpacing = (-0.01).em
         ),
         displaySmall = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.Normal,
-            fontSize     = 34.sp,
-            lineHeight   = 44.sp
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 28.sp,
+            lineHeight = 38.sp
         ),
-
-        // Headlines — section titles
         headlineLarge = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.SemiBold,
-            fontSize     = 30.sp,
-            lineHeight   = 38.sp,
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            lineHeight = 38.sp,
             letterSpacing = (-0.01).em
         ),
+        // Figma v2.1: Headline Medium · 24/34 Bold
         headlineMedium = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.SemiBold,
-            fontSize     = 26.sp,
-            lineHeight   = 34.sp
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            lineHeight = 34.sp
         ),
         headlineSmall = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.SemiBold,
-            fontSize     = 22.sp,
-            lineHeight   = 30.sp
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            lineHeight = 28.sp
         ),
-
-        // Titles — card headers, dialog titles
+        // Figma v2.1: Title Large · 20/30 Bold
         titleLarge = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.Bold,
-            fontSize     = 20.sp,
-            lineHeight   = 28.sp,
-            letterSpacing = (-0.005).em
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            lineHeight = 30.sp
         ),
+        // Figma v2.1: Title Medium · 16/24 Bold
         titleMedium = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.SemiBold,
-            fontSize     = 16.sp,
-            lineHeight   = 24.sp
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            lineHeight = 24.sp
         ),
         titleSmall = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.Medium,
-            fontSize     = 14.sp,
-            lineHeight   = 20.sp
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            lineHeight = 20.sp
         ),
-
-        // Body — readable, comfortable line-height
+        // Figma v2.1: Body Large · 15/24 Regular
         bodyLarge = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.Normal,
-            fontSize     = 16.sp,
-            lineHeight   = 26.sp    // ← extra breathing room
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 15.sp,
+            lineHeight = 24.sp
         ),
         bodyMedium = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.Normal,
-            fontSize     = 14.sp,
-            lineHeight   = 22.sp
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 14.sp,
+            lineHeight = 22.sp
         ),
         bodySmall = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.Normal,
-            fontSize     = 12.sp,
-            lineHeight   = 18.sp
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 12.sp,
+            lineHeight = 18.sp
         ),
-
-        // Labels — chips, badges, captions
+        // Figma v2.1: Label Large · 14/20 Bold (tnum)
         labelLarge = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.SemiBold,
-            fontSize     = 14.sp,
-            lineHeight   = 20.sp,
-            letterSpacing = 0.003.em
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            fontFeatureSettings = "tnum"
         ),
         labelMedium = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.Medium,
-            fontSize     = 12.sp,
-            lineHeight   = 16.sp,
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
             letterSpacing = 0.005.em
         ),
         labelSmall = TextStyle(
-            fontFamily   = fontFamily,
-            fontWeight   = FontWeight.Medium,
-            fontSize     = 11.sp,
-            lineHeight   = 15.sp,
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 11.sp,
+            lineHeight = 15.sp,
             letterSpacing = 0.005.em
-        ),
+        )
     )
 }
 
-// Default fallback
-val Typography = getTypography(getFontFamily("Almarai"))
+val Typography = getTypography(AlmaraiFontFamily)

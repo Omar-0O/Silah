@@ -3,7 +3,7 @@ package io.github.omar0o.silah
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import io.github.omar0o.silah.ui.screens.SplashScreen
-import io.github.omar0o.silah.ui.theme.MyApplicationTheme
+import io.github.omar0o.silah.ui.theme.SilaTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
@@ -23,7 +23,7 @@ class GreetingScreenshotTest {
   @Test
   fun greeting_screenshot() {
     composeTestRule.setContent {
-      MyApplicationTheme {
+      SilaTheme {
         SplashScreen(onFinished = {})
       }
     }

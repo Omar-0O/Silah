@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.omar0o.silah.core.datastore.UserPreferencesRepository
+import io.github.omar0o.silah.ui.theme.SilaFontOption
 import io.github.omar0o.silah.work.ReminderScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +32,7 @@ class SettingsViewModel @Inject constructor(
 
     val isDarkMode = MutableStateFlow(safeGetBoolean("dark_mode", false))
     val selectedLanguage = MutableStateFlow(safeGetString("selected_language", "ar"))
+    val selectedFont = MutableStateFlow(SilaFontOption.ALMARAI)
 
     val prefNotifyDueRelatives = MutableStateFlow(safeGetBoolean("pref_notify_due_relatives", true))
     val prefNotifyEncouragement = MutableStateFlow(safeGetBoolean("pref_notify_encouragement", true))
@@ -44,6 +46,7 @@ class SettingsViewModel @Inject constructor(
             userPreferencesRepository.userPreferencesFlow.collect { p ->
                 isDarkMode.value = p.isDarkMode
                 selectedLanguage.value = p.selectedLanguage
+                selectedFont.value = p.selectedFont
                 prefNotifyDueRelatives.value = p.prefNotifyDueRelatives
                 prefNotifyEncouragement.value = p.prefNotifyEncouragement
                 prefNotifyMonthly.value = p.prefNotifyMonthly
@@ -63,6 +66,11 @@ class SettingsViewModel @Inject constructor(
         selectedLanguage.value = langCode
         prefs.edit().putString("selected_language", langCode).apply()
         viewModelScope.launch { userPreferencesRepository.setSelectedLanguage(langCode) }
+    }
+
+    fun selectFont(font: SilaFontOption) {
+        selectedFont.value = font
+        viewModelScope.launch { userPreferencesRepository.setSelectedFont(font) }
     }
 
     fun updateReminderTime(hour: Int, minute: Int) {

@@ -7,6 +7,7 @@ import android.provider.ContactsContract
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.omar0o.silah.core.datastore.UserPreferencesRepository
+import io.github.omar0o.silah.ui.theme.SilaFontOption
 import io.github.omar0o.silah.core.util.SilaLogger
 import io.github.omar0o.silah.data.AppDatabase
 import io.github.omar0o.silah.data.BackupManager
@@ -130,6 +131,7 @@ class RelativeViewModel @Inject constructor(
     // User Preferences
     val isDarkMode = MutableStateFlow(prefs.getBoolean("dark_mode", false))
     val selectedLanguage = MutableStateFlow(prefs.getString("selected_language", "ar") ?: "ar")
+    val selectedFont = MutableStateFlow(SilaFontOption.ALMARAI)
     val prefNotifyDueRelatives = MutableStateFlow(prefs.getBoolean("pref_notify_due_relatives", true))
     val prefNotifyEncouragement = MutableStateFlow(prefs.getBoolean("pref_notify_encouragement", true))
     val prefNotifyMonthly = MutableStateFlow(prefs.getBoolean("pref_notify_monthly", true))
@@ -170,6 +172,7 @@ class RelativeViewModel @Inject constructor(
             userPreferencesRepository.userPreferencesFlow.collect { p ->
                 isDarkMode.value = p.isDarkMode
                 selectedLanguage.value = p.selectedLanguage
+                selectedFont.value = p.selectedFont
                 prefNotifyDueRelatives.value = p.prefNotifyDueRelatives
                 prefNotifyEncouragement.value = p.prefNotifyEncouragement
                 prefNotifyMonthly.value = p.prefNotifyMonthly
@@ -312,6 +315,11 @@ class RelativeViewModel @Inject constructor(
     fun selectLanguage(langCode: String) {
         selectedLanguage.value = langCode
         viewModelScope.launch { userPreferencesRepository.setSelectedLanguage(langCode) }
+    }
+
+    fun selectFont(font: SilaFontOption) {
+        selectedFont.value = font
+        viewModelScope.launch { userPreferencesRepository.setSelectedFont(font) }
     }
 
     fun updateReminderTime(hour: Int, minute: Int) {

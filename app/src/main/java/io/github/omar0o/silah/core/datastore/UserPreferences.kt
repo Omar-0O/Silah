@@ -2,6 +2,8 @@ package io.github.omar0o.silah.core.datastore
 
 import androidx.compose.runtime.Immutable
 
+import io.github.omar0o.silah.ui.theme.SilaFontOption
+
 /**
  * Immutable data class representing the user's stored preferences.
  */
@@ -9,6 +11,7 @@ import androidx.compose.runtime.Immutable
 data class UserPreferences(
     val isDarkMode: Boolean = false,
     val selectedLanguage: String = "ar",
+    val selectedFont: SilaFontOption = SilaFontOption.ALMARAI,
     val userName: String = "",
     val userGender: String = "male",
     val userAvatarId: String = "avatar_01",

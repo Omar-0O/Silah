@@ -1,95 +1,98 @@
-# دليل تصميم واجهة وتجربة المستخدم لـ تطبيق "صلة الرحم" (Sila App)
-## وثيقة المعايير الفنية والجمالية لـ Jetpack Compose 
+# Silah (صِلَة) — Design System v2.1
 
-تم إعداد هذا الدليل ليكون مرجعاً هندسياً وفنياً صارماً للمطورين ومصممي الواجهات، بهدف تقديم تجربة مستخدم ناعمة (Soft UI) ذات طابع عالمي، دافئة ومهدئة نفسياً، مع الابتعاد الكامل عن قوالب الذكاء الاصطناعي الجاهزة أو التصاميم النمطية المستهلكة.
-
----
-
-## 1. فلسفة الأيقونة المبتكرة ومفهوم الاتصال المجرد (App Icon Architecture)
-تم استبدال فكرة "القلب" المستهلكة أو الرموز التقليدية بمفهوم **"عقدة الوصل" (The Infinity Kinship Knot)**:
-- **المفهوم:** خطوط هندسية انسيابية ومتداخلة تمثل شبكة العلاقات الأسرية، حيث تلتقي الفروع والروابط في عقد ناعمة تعبر عن الوالدين والأقارب.
-- **التصميم الهندسي في Vector Drawable:**
-  - مركز التصميم يحتوي على حلقتين ذهبية وزيتونية متداخلتين لتمثيل الاستمرارية والالتزام بالاتصال.
-  - ثلاث نقاط محورية (Nodes) متألقة ومغلفة بألوان هادئة تمثل الجذور (الآباء) والاتصالات الحالية والمستقبلية.
-  - مسارات دائرية ناعمة ومنحنيات Bezier تربط هذه النقاط لتعزيز فكرة "الوصول السلس والامتداد العائلي".
+> **Source of Truth:** Figma `Silah صِلَة — App Design v2` (File Key `5lcRj064eC4dswIczldtVA`, Page `0:1 Foundations` & Page `4:2 Components`).
+> **Implementation:** `app/src/main/java/io/github/omar0o/silah/ui/theme/` (`Color.kt`, `Type.kt`, `SilaShapes.kt`, `SilaSpacing.kt`, `Theme.kt`).
 
 ---
 
-## 2. الهوية البصرية والتناسق الهندسي (Visual Tokens & Design System)
+## 1. Core Principles
 
-### أ. لوحة الألوان السيادية (Color System - Sila Palette)
-تعتمد لوحة الألوان على درجات مستوحاة من الطبيعة والهدوء النفسي (Olive & Warm Sand):
+1. **Warm, Calm & Guilt-Free:** Soft forest green paired with warm sand and earth tones — encouraging connection without harsh alarms.
+2. **Arabic-First RTL + English LTR:** Generous line heights, tabular numerals (`tnum`) for counters/dates/badges, and 100% localized strings.
+3. **100% Local-First Typography:** All Arabic fonts are bundled locally in `res/font/` — zero network calls, zero Play Services dependency, crisp rendering in JVM Roborazzi tests.
+4. **No Hardcoded Values in UI:** Screens must consume `MaterialTheme.colorScheme`, `SilaTheme.extendedColors`, `SilaTheme.spacing`, and `SilaTheme.shapes`.
+
+---
+
+## 2. Color System (Figma `0:1`)
+
+### Light & Dark Core Tokens
+
+| Role | Light Mode | Dark Mode | Usage |
+| :--- | :--- | :--- | :--- |
+| `primary` | `#1B5E4B` | `#6EE7B7` | Primary CTAs, active navigation, key accents |
+| `primaryContainer` | `#D7EFE6` | `#144234` | Tonal buttons, selected chips, highlights |
+| `secondary` | `#7F5435` | `#E2B490` | Warm secondary accents, metadata emphasis |
+| `secondaryContainer` | `#F5E6DA` | `#563722` | Warm pills, secondary cards |
+| `surface` / `background` | `#FAF8F5` | `#101513` | Warm Sand / Deep Forest canvas |
+| `surfaceContainerLowest` | `#FFFFFF` | `#0B0F0D` | Elevated card surfaces in Light mode |
+| `surfaceContainerLow` | `#F5F1EB` | `#161D1A` | Subtle grouping containers |
+| `surfaceContainer` | `#EFEAE2` | `#1B2420` | Standard containers, input backgrounds |
+
+### Extended Semantic Status Tokens (`SilaTheme.extendedColors`)
+
+| Status | Light Foreground / Container | Dark Foreground / Container |
+| :--- | :--- | :--- |
+| **Good** | `#1B5E4B` / `#E3F2EC` | `#6EE7B7` / `#143B2D` |
+| **Due Soon** | `#92590B` / `#FEF3C7` | `#FCD34D` / `#3D2E0A` |
+| **Overdue** | `#9E3A24` / `#FDECE6` | `#FCA58B` / `#422119` |
+| **Warm** | `#7F5435` / `#F5E6DA` | `#E2B490` / `#3B281B` |
+
+### Selective Glassmorphism Tokens
+- `glassSurface`: `#CCFAF8F5` (Light) / `#CC161D1A` (Dark)
+- `glassBorder`: `#331B5E4B` (Light) / `#33FFFFFF` (Dark)
+- Applied selectively to floating navigation bars with translucent fallback on API < 31.
+
+---
+
+## 3. Typography (`Type.kt` — Local Bundled Fonts)
+
+### Switchable Arabic Font Families (`SilaFontOption`)
+Persisted locally in DataStore (`selected_font`):
+- **`ALMARAI`** (default): `almarai_light`, `almarai_regular`, `almarai_bold`, `almarai_extrabold`
+- **`CAIRO`**: `cairo_regular`, `cairo_medium`, `cairo_bold`
+- **`IBM_PLEX_ARABIC`**: `ibm_plex_sans_arabic_regular`, `ibm_plex_sans_arabic_medium`, `ibm_plex_sans_arabic_bold`
+- **`TAJAWAL`**: `tajawal_regular`, `tajawal_medium`, `tajawal_bold`
+
+### Figma v2.1 Type Scale
+
+| Token | Size / Line Height | Weight | Notes |
+| :--- | :--- | :--- | :--- |
+| `headlineMedium` | `24sp / 34sp` | Bold | Screen headlines & greetings |
+| `titleLarge` | `20sp / 30sp` | Bold | Hero card names & modal titles |
+| `titleMedium` | `16sp / 24sp` | Bold | Relative names & section titles |
+| `bodyLarge` | `15sp / 24sp` | Regular | Messages, notes, body copy |
+| `labelLarge` | `14sp / 20sp` | Bold | Buttons, badges, counts (`fontFeatureSettings = "tnum"`) |
+
+Use `.withTabularNumbers()` on any dynamic counter, streak, or countdown text style.
+
+---
+
+## 4. Shapes & Spacing
+
+### Shapes (`SilaTheme.shapes`)
+- `extraSmall`: `8.dp` (chips, compact tags)
+- `small`: `12.dp` (inputs, small buttons)
+- `medium`: `16.dp` (standard cards)
+- `large`: `24.dp` (hero cards, dialogs)
+- `extraLarge`: `28.dp` (prominent surfaces)
+- `pill`: `50%` (badges, floating nav bar, filter pills)
+- `bottomSheet`: `topStart = 28.dp, topEnd = 28.dp`
+
+### Spacing (`SilaTheme.spacing` & `MaterialTheme.spacing`)
+4dp/8dp grid: `none (0)` · `xxs (2)` · `xs (4)` · `sm (8)` · `md (12)` · `lg (16)` · `xl (20)` · `xxl (24)` · `xxxl (32)` · `section (40)`.
+Semantic aliases: `cardPadding = 16.dp`, `screenHorizontal = 16.dp`, `sectionGap = 20.dp`.
+
+---
+
+## 5. Theme Entry Point
 
 ```kotlin
-// الرموز البرمجية للألوان الأساسية في ملف Color.kt
-val PrimaryGreen = Color(0xFF1E5A35)       // زيتوني داكن فخم (يعبر عن النماء والأصالة)
-val PrimaryGreenLight = Color(0xFF94DAB2)  // أخضر مهدئ وناعم للمظهر الداكن
-val SecondaryGreyGreen = Color(0xFF4C6B56) // زيتوني رمادي متوسط للمؤشرات والنصوص الثانوية
-val SoftGold = Color(0xFFE9CE79)           // ذهبي دافئ (لأوقات التواصل والتذكيرات الهامة)
-val BackgroundSand = Color(0xFFFAF9F5)     // لون الرمل الدافئ (خلفية التطبيق الأساسية المريحة للعين)
-val DeepCharcoal = Color(0xFF141816)       // فحمي عميق بلمسة زيتونية (خلفية المظهر الداكن)
-val SurfaceDark = Color(0xFF1B221E)        // سطح داكن مريح ومقاوم للوهج
+SilaTheme(
+    darkTheme = isDarkMode,
+    fontOption = selectedFont
+) {
+    // Consume MaterialTheme.colorScheme, SilaTheme.extendedColors,
+    // SilaTheme.spacing, and SilaTheme.shapes
+}
 ```
-
-### ب. خطوط وتوزيع النصوص (Typography & Hierarchy)
-نعتمد خط **Cairo** أو **Neo Sans** لجماليات انحناءاته وسلاسته في القراءة لكبار السن والشباب:
-- **العناوين الرئيسية الكبيرة (Display H1):** `fontSize = 24.sp` | `fontWeight = FontWeight.Black` | `lineHeight = 32.sp` (يُستخدم لرسائل الترحيب وتأكيد النجاح).
-- **العناوين الفرعية للبطاقات (Header H2):** `fontSize = 16.sp` | `fontWeight = FontWeight.Bold` | `lineHeight = 22.sp` (لعناوين الأقارب والتذكيرات).
-- **نصوص القراءة والتفاصيل (Body Text):** `fontSize = 13.sp` | `fontWeight = FontWeight.Medium` | `lineHeight = 18.sp` (لملاحظات التواصل والتواريخ).
-- **الملصقات والإحصائيات (Labels):** `fontSize = 11.sp` | `fontWeight = FontWeight.Normal` (للحالات والتواريخ الدقيقة).
-
-### ج. الحواف والانحناءات والأعماق (Curves & Micro-shadows)
-لمنع حدة التصميم وخلق واجهة ناعمة مريحة للمس:
-- **زوايا البطاقات والديالوجات الرئيسية (Cards/Dialogs):** `RoundedCornerShape(24.dp)` أو `RoundedCornerShape(26.dp)`.
-- **زوايا المدخلات النصية (TextFields):** `RoundedCornerShape(16.dp)`.
-- **زوايا الأزرار التفاعلية (Buttons):** `RoundedCornerShape(14.dp)`.
-- **الظلال الناعمة والعميقة (Soft Depth):**
-  - تجنب استخدام الـ `elevation` الافتراضي الجاف.
-  - اعتمد تراكيب الظلال باستخدام تلوين ألفا (Alpha) لـ `Shadow` أو `border` بلون ذهبي/زيتوني شفاف ليوفر عمقاً أنيقاً (مثال: `BorderStroke(1.dp, Color(0xFFE9CE79).copy(alpha = 0.3f))`).
-
----
-
-## 3. الحركة والانتقالات الرشيقة (Animations & Micro-interactions)
-
-- **انتقال التبويبات والشاشات:** استخدام `AnimatedContent` أو `AnimatedVisibility` مع تأثيرات التلاشي التدريجي والامتداد الطبيعي (`fadeIn + expandVertically`).
-- **مؤثرات اللمس (Ripple Effect):** تهيئة لون وميض الضغط ليتناسق مع السطوع بدلاً من الرمادي الافتراضي:
-  ```kotlin
-  // وميض ذهبي خفيف عند الضغط على الأزرار الزيتونية
-  Modifier.clickable(
-      interactionSource = remember { MutableInteractionSource() },
-      indication = rememberRipple(color = SoftGold.copy(alpha = 0.2f))
-  ) { /* تفاعل */ }
-  ```
-- **حركة مؤشرات الإنجاز:** عند تحديث الالتزام الأسبوعي بصلة الرحم، تتحرك الدوائر التفاعلية باستخدام حركة متباطئة مرنة `spring(dampingRatio = Spring.DampingRatioMediumBouncy)`.
-
----
-
-## 4. بنية وتدفق الشاشات الأساسية (Wireframing & Screens Architecture)
-
-### أ. الشاشة الرئيسية (Dashboard):
-1. **الترويسة (Header Panel):** ترحيب دافئ ومميز مبني على المساحات الواسعة، يعلوه مؤشر دائري فني (Progress Arc) ناعم يبين "معدل الود العائلي" ونسبة الالتزام الأسبوعية بالتواصل.
-2. **شريط البحث والتصفية (Search & Filter Tabs):** فلترة ذكية مدمجة لفرز الأقارب (الوالدين، الإخوة، الأرحام، الأصدقاء) عبر حبات خيار ناعمة مستديرة الحواف.
-3. **بطاقات الأقارب (Relative Cards):**
-   - تصميم أفقي وعمودي انسيابي.
-   - البطاقة غنية بالمساحات الفارغة المتزنة، تظهر الاسم، صلة القرابة، وتاريخ آخر تواصل.
-   - رمز التنبيه يظهر باللون الذهبي الدافئ فقط عندما يحين موعد التواصل، ليتفادى المستخدم الشعور بالذنب أو الضغط النفسي بل يدفعه الود للمبادرة.
-
-### ب. شاشة الملف الشخصي للقريب (Relative Profile):
-- **الهوية البصرية:** ترويسة ناعمة بملف دائري ومكتوب تحته صلة القرابة ومعدل الانتظام.
-- **الجدول الزمني الذكي (Timeline Layout):**
-  - خط متقطع دقيق (Dotted line) بلون زيتوني شفاف يربط نقاط التواصل السابقة.
-  - كل نقطة تواصل تظهر بنبضة خفيفة (Pulse Circle) تحتوي على أيقونة طريقة التواصل (مكالمة، زيارة، هدية) مع تعليق جانبي ناعم وخط مريح.
-
-### ج. شاشة إضافة قريب وتخصيص التذكيرات:
-- **التصميم الخالي من التكدس:** حقول إدخال بـ `OutlinedTextField` ذات حواف ناعمة بـ `16.dp` وخلفيات ناصعة البياض تمنح راحة بصرية عالية.
-- الأزرار متباعدة ولديها أوزان بصرية واضحة (الزر الأساسي عريض بملصق تعبيري "حفظ وتفعيل ✨").
-
----
-
-## 5. كسر نمطية التطبيقات التقليدية
-- **المساحات البيضاء:** إعطاء هامش لا يقل عن `16.dp` إلى `24.dp` حول كافة المكونات ليتنفس التصميم.
-- **البساطة المتناهية:** حذف الإطارات المزدوجة المعقدة والخطوط الفاصلة الحادة، واستبدالها بالفوارق اللونية الطبيعية والظلال الدقيقة الناعمة (Ambient Shadows).
-- **التفاعل الصوتي واللمسي البصري:** زر التذكيرات التفاعلي يتحرك ويهتز بنعومة لجذب الانتباه كبديل للأجراس الحمراء الصارخة والمزعجة.
-
----
-**تطبيق هذه المعايير يضمن ارتقاء تطبيق "صلة الرحم" لمراتب التطبيقات الفاخرة التي توفر للمستخدمين واحة بصرية وهدوءاً نفسياً، وتأصيل قيم الترابط بأسلوب يجمع فخامة التصميم واحترافية الكود.**

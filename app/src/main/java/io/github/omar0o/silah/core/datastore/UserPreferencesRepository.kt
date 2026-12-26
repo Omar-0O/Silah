@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.omar0o.silah.ui.theme.SilaFontOption
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -40,6 +41,7 @@ class UserPreferencesRepository @Inject constructor(
     companion object {
         val KEY_DARK_MODE = booleanPreferencesKey("dark_mode")
         val KEY_SELECTED_LANGUAGE = stringPreferencesKey("selected_language")
+        val KEY_SELECTED_FONT = stringPreferencesKey("selected_font")
         val KEY_USER_NAME = stringPreferencesKey("user_name")
         val KEY_USER_GENDER = stringPreferencesKey("user_gender")
         val KEY_USER_AVATAR_ID = stringPreferencesKey("user_avatar_id")
@@ -72,6 +74,7 @@ class UserPreferencesRepository @Inject constructor(
         return UserPreferences(
             isDarkMode = preferences[KEY_DARK_MODE] ?: legacyPrefs.getBoolean("dark_mode", false),
             selectedLanguage = preferences[KEY_SELECTED_LANGUAGE] ?: legacyPrefs.getString("selected_language", "ar") ?: "ar",
+            selectedFont = SilaFontOption.fromId(preferences[KEY_SELECTED_FONT]),
             userName = preferences[KEY_USER_NAME] ?: legacyPrefs.getString("user_name", "") ?: "",
             userGender = preferences[KEY_USER_GENDER] ?: legacyPrefs.getString("user_gender", "male") ?: "male",
             userAvatarId = preferences[KEY_USER_AVATAR_ID] ?: legacyPrefs.getString("user_avatar_id", "avatar_01") ?: "avatar_01",
@@ -106,6 +109,10 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setSelectedLanguage(langCode: String) {
         dataStore.edit { it[KEY_SELECTED_LANGUAGE] = langCode }
         legacyPrefs.edit().putString("selected_language", langCode).apply()
+    }
+
+    suspend fun setSelectedFont(font: SilaFontOption) {
+        dataStore.edit { it[KEY_SELECTED_FONT] = font.id }
     }
 
     suspend fun setUserProfile(name: String, gender: String) {
