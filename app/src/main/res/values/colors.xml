@@ -7,4 +7,20 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Silah Design System v2.1 Widget Tokens (Light) -->
+    <color name="widget_surface">#FAF8F5</color>
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_border">#E2E6E1</color>
+    <color name="widget_primary">#1B5E4B</color>
+    <color name="widget_primary_container">#D7EFE6</color>
+    <color name="widget_on_primary_container">#0A2E23</color>
+    <color name="widget_secondary_container">#F5E6DA</color>
+    <color name="widget_on_secondary_container">#331D0E</color>
+    <color name="widget_text_primary">#17211D</color>
+    <color name="widget_text_secondary">#4A5B54</color>
+    <color name="widget_dot_good">#1B5E4B</color>
+    <color name="widget_dot_due_soon">#92590B</color>
+    <color name="widget_dot_overdue">#9E3A24</color>
+    <color name="widget_dot_warm">#7F5435</color>
 </resources>

@@ -496,5 +496,207 @@
     <string name="msg_general_male">السلام عليكم يا %s. أتمنى لك يوماً طيباً جميلاً مليئاً بالطمأنينة والخير، دمت في حفظ الله ورعايته 🌿</string>
     <string name="msg_general_female">السلام عليكم يا %s. أتمنى لكِ يوماً طيباً جميلاً مليئاً بالطمأنينة والخير، دمتِ في حفظ الله ورعايته 🌿</string>
     <string name="msg_general_unspecified">السلام عليكم يا %s. أتمنى لكم يوماً طيباً جميلاً مليئاً بالطمأنينة والخير، دمتم في حفظ الله ورعايته 🌿</string>
+
+    <!-- Phase 3: Design System v2.1 Navigation & Screens -->
+    <string name="nav_home">صلتك</string>
+    <string name="nav_family">العائلة</string>
+    <string name="nav_memories">الذكريات</string>
+
+    <!-- Home Screen -->
+    <string name="greeting_morning_name">صباح الخير يا %1$s</string>
+    <string name="greeting_evening_name">مساء الخير يا %1$s</string>
+    <string name="home_headline">من يحتاج تواصلك اليوم؟</string>
+    <string name="home_family_pill">العائلة · %1$d</string>
+    <string name="home_weekly_summary">تواصلت مع %1$d من %2$d من عائلتك هذا الأسبوع</string>
+    <string name="home_weekly_summary_zero">ابدأ أسبوعك بتواصل دافئ مع أحبائك</string>
+    <string name="home_hero_eyebrow">أولوية اليوم</string>
+    <string name="home_hero_last_contact">آخر تواصل: %1$s · كل %2$d يوم</string>
+    <string name="home_hero_never_contacted">بداية طيبة · كل %1$d يوم</string>
+    <string name="home_hero_note_prefix">ملاحظتك: %1$s</string>
+    <string name="home_action_call">اتصال</string>
+    <string name="home_action_whatsapp">واتساب</string>
+    <string name="home_action_quick_msg">رسالة سريعة</string>
+    <string name="home_action_not_now">ليس الآن</string>
+    <string name="home_action_remind_tomorrow">ذكّرني غداً</string>
+    <string name="home_snoozed_toast">سنذكّرك بـ %1$s غداً بإذن الله</string>
+    <string name="home_all_good_title">كل عائلتك بخير اليوم</string>
+    <string name="home_all_good_desc">تواصلت مع الجميع في موعدهم. أقرب تذكير قادم خلال %1$d يوم.</string>
+    <string name="home_all_good_desc_simple">تواصلت مع الجميع في موعدهم. بارك الله في وصلك.</string>
+    <string name="home_view_family">عرض العائلة</string>
+    <string name="home_section_today">اليوم</string>
+    <string name="home_section_soon">قريباً</string>
+    <string name="home_section_good">بخير</string>
+    <string name="home_section_upcoming">المواعيد القادمة</string>
+    <string name="home_add_person">إضافة قريب</string>
+    <string name="home_filter_all">الكل</string>
+    <string name="home_swipe_done">تم التواصل</string>
+    <string name="home_swipe_call">اتصال</string>
+    <string name="snackbar_contact_logged">تم تسجيل التواصل مع %1$s</string>
+    <string name="snackbar_contact_logged_generic">تم تسجيل التواصل</string>
+    <string name="snackbar_undo">تراجع</string>
+    <string name="badge_due_today">موعدها اليوم</string>
+    <string name="badge_overdue_days">متأخر %1$d يوم</string>
+    <string name="badge_in_days">بعد %1$d يوم</string>
+    <string name="badge_start_warm">ابدأ بودّ</string>
+    <string name="badge_good">بخير</string>
+    <string name="home_empty_title">ابدأ بأقرب الناس إلى قلبك</string>
+    <string name="home_empty_desc">أضف والديك وإخوتك وأحباءك لتصلك تذكيرات لطيفة بدون أي ضغط أو إحراج.</string>
+    <string name="home_empty_cta_contacts">اختيار من جهات الاتصال</string>
+    <string name="home_empty_cta_manual">إضافة يدوياً</string>
+
+    <!-- Family Directory Screen -->
+    <string name="family_title">العائلة · %1$d</string>
+    <string name="family_search_hint">ابحث عن قريب…</string>
+    <string name="family_filter_sort">تصفية وترتيب</string>
+    <string name="family_sort_title">ترتيب القائمة</string>
+    <string name="family_sort_urgency">الأكثر احتياجاً للتواصل</string>
+    <string name="family_sort_degree">درجة القرابة</string>
+    <string name="family_sort_name">الاسم أبجدياً</string>
+    <string name="family_sort_last_contact">الأقدم تواصلاً</string>
+    <string name="family_filter_degree_title">درجة القرابة</string>
+    <string name="family_reset_filters">إعادة تعيين</string>
+    <string name="family_apply_filters">تطبيق</string>
+    <string name="family_no_results_title">لا توجد نتائج مطابقة</string>
+    <string name="family_no_results_desc">جرّب البحث باسم مختلف أو أعد تعيين التصفية.</string>
+    <string name="family_add_from_contacts">من جهات الاتصال</string>
+
+    <!-- Memories & Templates Screen -->
+    <string name="memories_screen_title">الذكريات والقوالب</string>
+    <string name="memories_tab_memories">الذكريات</string>
+    <string name="memories_tab_occasions">المناسبات</string>
+    <string name="memories_tab_templates">القوالب</string>
+    <string name="memories_empty_title">احفظ لحظاتكم الجميلة</string>
+    <string name="memories_empty_desc">أضف ذكرى أو ملاحظة أو صورة من لقائكم العائلي لتبقى محفوظة على جهازك فقط.</string>
+    <string name="memories_add_cta">إضافة ذكرى</string>
+    <string name="memories_add_sheet_title">ذكرى عائلية جديدة</string>
+    <string name="memories_field_title">عنوان الذكرى</string>
+    <string name="memories_field_title_hint">مثلاً: غداء الجمعة في بيت العائلة</string>
+    <string name="memories_field_desc">التفاصيل</string>
+    <string name="memories_field_desc_hint">اكتب كلمة أو تفاصيل تحب أن تتذكرها…</string>
+    <string name="memories_pick_photo">إضافة صورة (اختياري)</string>
+    <string name="memories_change_photo">تغيير الصورة</string>
+    <string name="memories_remove_photo">إزالة</string>
+    <string name="memories_select_relative">اختر القريب</string>
+    <string name="memories_saved_toast">تم حفظ الذكرى بنجاح</string>
+    <string name="memories_deleted_toast">تم حذف الذكرى</string>
+    <string name="memories_error_empty">يرجى كتابة عنوان الذكرى واختيار قريب</string>
+    <string name="memories_photo_save_error">تعذّر حفظ الصورة، حاول مرة أخرى</string>
+    <string name="occasions_friday_title">يوم الجمعة المبارك</string>
+    <string name="occasions_friday_today">اليوم جمعة · شارك أحباءك دعاءً طيباً</string>
+    <string name="occasions_friday_in_days">بعد %1$d يوم · جهّز رسائلك الدافئة</string>
+    <string name="occasions_friday_cta">مشاركة رسالة جمعة</string>
+    <string name="occasions_eid_title">الأعياد والمناسبات</string>
+    <string name="occasions_eid_desc">أرسل تهنئة لطيفة لعائلتك بلمسة واحدة من قوالب الرسائل الجاهزة.</string>
+    <string name="occasions_notes_section">تذكيرات من ملاحظاتك</string>
+    <string name="occasions_notes_empty">أضف ملاحظات لأقاربك (مثل موعد عملية أو عيد ميلاد) لتظهر هنا.</string>
+    <string name="occasions_send_greeting">إرسال تهنئة</string>
+    <string name="templates_add_cta">إضافة قالب</string>
+    <string name="templates_add_sheet_title">قالب رسالة جديد</string>
+    <string name="templates_field_title">عنوان القالب</string>
+    <string name="templates_field_title_hint">مثلاً: اطمئنان سريع</string>
+    <string name="templates_field_content">نص الرسالة</string>
+    <string name="templates_field_content_hint">اكتب الرسالة التي تحب إرسالها…</string>
+    <string name="templates_field_category">التصنيف</string>
+    <string name="templates_copy">نسخ</string>
+    <string name="templates_copied_toast">تم نسخ الرسالة</string>
+    <string name="templates_saved_toast">تم حفظ القالب</string>
+    <string name="templates_deleted_toast">تم حذف القالب</string>
+    <string name="templates_default_label">جاهز</string>
+    <string name="templates_custom_label">محفوظ</string>
+
+    <!-- Quick Message Bottom Sheet -->
+    <string name="quick_msg_title">رسالة سريعة إلى %1$s</string>
+    <string name="quick_msg_subtitle">اختر مناسبة وعدّل النص قبل الإرسال عبر واتساب.</string>
+    <string name="quick_msg_edit_label">نص الرسالة</string>
+    <string name="quick_msg_send_wa">إرسال عبر واتساب</string>
+    <string name="quick_msg_copy_only">نسخ النص فقط</string>
+    <string name="occasion_friday">جمعة مباركة</string>
+    <string name="occasion_eid">تهنئة عيد</string>
+    <string name="occasion_check_in">اطمئنان</string>
+    <string name="occasion_recovery">دعاء وشفاء</string>
+    <string name="occasion_general">رسالة ودّ</string>
+
+    <!-- Relative Detail Screen -->
+    <string name="detail_quick_messages">رسائل سريعة</string>
+    <string name="detail_timeline">السجل والذكريات</string>
+    <string name="detail_timeline_empty">لا يوجد سجل أو ذكريات بعد — ابدأ بالتواصل أو إضافة ذكرى.</string>
+    <string name="detail_log_action">تسجيل</string>
+    <string name="detail_add_memory">إضافة ذكرى</string>
+    <string name="detail_qr_share">مشاركة بطاقة QR</string>
+    <string name="detail_qr_subtitle">امسح الرمز لحفظ بيانات %1$s على هاتف آخر دون إنترنت.</string>
+    <string name="detail_delete_title">حذف %1$s؟</string>
+    <string name="detail_delete_desc">سيتم حذف القريب وجميع سجلات التواصل والذكريات المرتبطة به نهائياً من جهازك.</string>
+    <string name="detail_delete_confirm">حذف</string>
+    <string name="detail_interval_label">التذكير كل %1$d يوم</string>
+    <string name="detail_memory_badge">ذكرى</string>
+
+    <!-- 2-Step Onboarding -->
+    <string name="onboarding_step_progress">خطوة %1$d من 2</string>
+    <string name="onboarding_step1_title">اختر أقرب 3 أشخاص لقلبك</string>
+    <string name="onboarding_step1_subtitle">اخترهم من جهات الاتصال في ثوانٍ — لا نطلب صلاحية قراءة جهات اتصالك.</string>
+    <string name="onboarding_name_optional_label">اسمك للترحيب (اختياري)</string>
+    <string name="onboarding_name_optional_hint">مثلاً: عمر</string>
+    <string name="onboarding_pick_contact_btn">إضافة من جهات الاتصال</string>
+    <string name="onboarding_add_manual_btn">إضافة يدوياً</string>
+    <string name="onboarding_privacy_no_contacts">بياناتك محفوظة على جهازك فقط · لا نطلب صلاحية جهات الاتصال أو سجل المكالمات.</string>
+    <string name="onboarding_next_btn">التالي</string>
+    <string name="onboarding_skip_btn">تخطي الآن</string>
+    <string name="onboarding_step2_title">تذكير هادئ · خصوصية كاملة</string>
+    <string name="onboarding_step2_subtitle">اختر وقتاً مناسباً ليصلك تذكير واحد لطيف يومياً بحد أقصى.</string>
+    <string name="onboarding_enable_notif_title">تفعيل إشعارات التذكير</string>
+    <string name="onboarding_enable_notif_desc">إشعار لطيف واحد فقط عندما يحين موعد الاطمئنان على قريب.</string>
+    <string name="onboarding_notif_granted">مفعّلة</string>
+    <string name="onboarding_notif_enable_btn">تفعيل</string>
+    <string name="onboarding_reminder_time_title">وقت التذكير اليومي</string>
+    <string name="onboarding_custom_time">وقت مخصّص</string>
+    <string name="onboarding_local_only_title">100% على جهازك فقط</string>
+    <string name="onboarding_local_only_desc">لا يوجد إنترنت، لا حسابات سحابية، ولا تتبع. كل أسمائك وسجلاتك وذكرياتك تبقى في هاتفك وحده.</string>
+    <string name="onboarding_start_btn">ابدأ صلتك</string>
+    <string name="onboarding_contact_added_toast">تمت إضافة %1$s</string>
+
+    <!-- Settings v2.1 -->
+    <string name="settings_v2_title">الإعدادات</string>
+    <string name="settings_section_appearance">المظهر والخط العربي</string>
+    <string name="settings_section_reminders">التذكيرات والمناسبات</string>
+    <string name="settings_section_data">البيانات والنسخ الاحتياطي</string>
+    <string name="settings_section_about">الخصوصية والدعم</string>
+    <string name="settings_language">لغة التطبيق</string>
+    <string name="settings_font_picker_title">الخط العربي</string>
+    <string name="settings_font_preview">وَصْلُكَ يَجْلِبُ البَرَكَة — ١٢٣٤٥</string>
+    <string name="settings_reminder_due">تذكير الأقارب المستحقين</string>
+    <string name="settings_reminder_due_desc">إشعار يومي واحد بحد أقصى</string>
+    <string name="settings_reminder_weekly">رسائل التشجيع الأسبوعية</string>
+    <string name="settings_reminder_weekly_desc">ملخص لطيف لإنجازك الأسبوعي</string>
+    <string name="settings_reminder_monthly">التقرير الشهري</string>
+    <string name="settings_reminder_monthly_desc">لمحة دافئة عن تواصلك الشهري</string>
+    <string name="settings_reminder_time">وقت التذكير اليومي</string>
+    <string name="settings_export_json">تصدير نسخة احتياطية (JSON)</string>
+    <string name="settings_export_json_desc">احفظ ملف بياناتك على جهازك أو مكان تختاره</string>
+    <string name="settings_import_json">استعادة من نسخة احتياطية</string>
+    <string name="settings_import_json_desc">استرجع أقاربك وسجلاتك من ملف JSON</string>
+    <string name="settings_privacy_badge_title">خصوصية كاملة بدون سحابة</string>
+    <string name="settings_privacy_badge_desc">التطبيق لا يستخدم الإنترنت ولا يطلب صلاحية جهات الاتصال أو سجل المكالمات. كل البيانات مخزنة محلياً فقط.</string>
+    <string name="settings_edit_profile">تعديل الملف الشخصي</string>
+    <string name="settings_default_user_name">عزيزنا المستخدم</string>
+    <string name="settings_why_kinship">لماذا صلة الرحم؟</string>
+    <string name="settings_support_app">ادعم تطبيق صِلَة</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_brand_title">صِلَة</string>
+    <string name="widget_badge_waiting">%1$d في الانتظار</string>
+    <string name="widget_badge_all_good">الكل بخير</string>
+    <string name="widget_empty_message">ما شاء الله! تواصلت مع الجميع اليوم\nاضغط للفتح أو إضافة قريب جديد</string>
+    <string name="widget_add_desc">إضافة قريب</string>
+    <string name="widget_refresh_desc">تحديث القائمة</string>
+    <string name="widget_call_desc">اتصال هاتفي</string>
+    <string name="widget_chat_desc">مراسلة واتساب</string>
+    <string name="widget_status_warm">ابدأ التواصل اليوم بودّ</string>
+    <string name="widget_status_due_today">موعد التواصل اليوم</string>
+    <string name="widget_status_overdue">متأخر %1$d يوم</string>
+    <string name="widget_status_due_soon">اقترب الموعد</string>
+    <string name="widget_status_good">آخر تواصل: %1$s</string>
+    <string name="dial_error_toast">تعذّر فتح تطبيق الاتصال</string>
+    <string name="whatsapp_error_toast">تعذّر فتح واتساب أو الرسائل</string>
+    <string name="no_phone_number_toast">لا يوجد رقم هاتف مسجّل لهذا القريب</string>
 </resources>
 

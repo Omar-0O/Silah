@@ -24,8 +24,6 @@ import io.github.omar0o.silah.viewmodel.RelativeViewModel
 
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
-import androidx.core.content.ContextCompat
 import android.net.Uri
 import android.provider.ContactsContract
 import dagger.hilt.android.AndroidEntryPoint
@@ -92,27 +90,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // ── Notification Permission Launcher (Android 13+) ──────────────
-            val notificationPermissionLauncher = rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.RequestPermission()
-            ) { /* optional notification permission result */ }
-
-            // Request POST_NOTIFICATIONS only on Android 13+; zero broad contacts or call log permissions
-            LaunchedEffect(Unit) {
-                try {
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                        if (ContextCompat.checkSelfPermission(this@MainActivity, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                            try {
-                                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                            } catch (e: Exception) {
-                                io.github.omar0o.silah.core.util.SilaLogger.e("MainActivity", "Failed to launch notifications permission request", e)
-                            }
-                        }
-                    }
-                } catch (e: Exception) {
-                    io.github.omar0o.silah.core.util.SilaLogger.e("MainActivity", "Error in main activity setup", e)
-                }
-            }
+            // POST_NOTIFICATIONS is requested contextually in Onboarding Step 2 or Settings toggle.
 
             LaunchedEffect(viewModel) {
                 viewModel.appActions.collect { action ->

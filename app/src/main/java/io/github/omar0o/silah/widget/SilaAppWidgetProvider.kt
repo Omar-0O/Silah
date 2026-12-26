@@ -88,7 +88,11 @@ class SilaAppWidgetProvider : AppWidgetProvider() {
                         if (r.lastContactDate == 0L) true
                         else (now - r.lastContactDate) >= (r.contactIntervalDays * 86_400_000L)
                     }
-                    val badgeText = if (dueCount > 0) "$dueCount في الانتظار 🌸" else "الكل متواصل 💚"
+                    val badgeText = if (dueCount > 0) {
+                        context.getString(R.string.widget_badge_waiting, dueCount)
+                    } else {
+                        context.getString(R.string.widget_badge_all_good)
+                    }
                     val badgeUpdateViews = RemoteViews(context.packageName, R.layout.sila_widget)
                     badgeUpdateViews.setTextViewText(R.id.widget_badge, badgeText)
                     appWidgetManager.partiallyUpdateAppWidget(appWidgetId, badgeUpdateViews)

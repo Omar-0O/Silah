@@ -461,5 +461,207 @@
     <string name="msg_general_male">Assalamu Alaikum %s. Hope you are having a peaceful, wonderful day. Always keeping you in my thoughts and duas 🌿</string>
     <string name="msg_general_female">Assalamu Alaikum %s. Hope you are having a peaceful, wonderful day. Always keeping you in my thoughts and duas 🌿</string>
     <string name="msg_general_unspecified">Assalamu Alaikum %s. Hope you are having a peaceful, wonderful day. Always keeping you in my thoughts and duas 🌿</string>
+
+    <!-- Phase 3: Design System v2.1 Navigation & Screens -->
+    <string name="nav_home">Home</string>
+    <string name="nav_family">Family</string>
+    <string name="nav_memories">Memories</string>
+
+    <!-- Home Screen -->
+    <string name="greeting_morning_name">Good morning, %1$s</string>
+    <string name="greeting_evening_name">Good evening, %1$s</string>
+    <string name="home_headline">Who would love to hear from you today?</string>
+    <string name="home_family_pill">Family · %1$d</string>
+    <string name="home_weekly_summary">Connected with %1$d of %2$d relatives this week</string>
+    <string name="home_weekly_summary_zero">Start your week with a warm check-in</string>
+    <string name="home_hero_eyebrow">Today\'s Suggestion</string>
+    <string name="home_hero_last_contact">Last contact: %1$s · Every %2$d days</string>
+    <string name="home_hero_never_contacted">Warm start · Every %1$d days</string>
+    <string name="home_hero_note_prefix">Your note: %1$s</string>
+    <string name="home_action_call">Call</string>
+    <string name="home_action_whatsapp">WhatsApp</string>
+    <string name="home_action_quick_msg">Quick Message</string>
+    <string name="home_action_not_now">Not now</string>
+    <string name="home_action_remind_tomorrow">Remind tomorrow</string>
+    <string name="home_snoozed_toast">We\'ll remind you about %1$s tomorrow</string>
+    <string name="home_all_good_title">Everyone is doing well today</string>
+    <string name="home_all_good_desc">You have kept up with everyone. Your next reminder is in %1$d days.</string>
+    <string name="home_all_good_desc_simple">You have kept up with everyone. May your kindness be blessed.</string>
+    <string name="home_view_family">View Family</string>
+    <string name="home_section_today">Today</string>
+    <string name="home_section_soon">Soon</string>
+    <string name="home_section_good">All Good</string>
+    <string name="home_section_upcoming">Upcoming</string>
+    <string name="home_add_person">Add Relative</string>
+    <string name="home_filter_all">All</string>
+    <string name="home_swipe_done">Connected</string>
+    <string name="home_swipe_call">Call</string>
+    <string name="snackbar_contact_logged">Logged connection with %1$s</string>
+    <string name="snackbar_contact_logged_generic">Connection logged</string>
+    <string name="snackbar_undo">Undo</string>
+    <string name="badge_due_today">Due today</string>
+    <string name="badge_overdue_days">%1$d days late</string>
+    <string name="badge_in_days">In %1$d days</string>
+    <string name="badge_start_warm">Say hello</string>
+    <string name="badge_good">Connected</string>
+    <string name="home_empty_title">Start with the people closest to you</string>
+    <string name="home_empty_desc">Add your parents, siblings, and loved ones for gentle, guilt-free reminders.</string>
+    <string name="home_empty_cta_contacts">Pick from Contacts</string>
+    <string name="home_empty_cta_manual">Add Manually</string>
+
+    <!-- Family Directory Screen -->
+    <string name="family_title">Family · %1$d</string>
+    <string name="family_search_hint">Search relatives…</string>
+    <string name="family_filter_sort">Filter &amp; Sort</string>
+    <string name="family_sort_title">Sort by</string>
+    <string name="family_sort_urgency">Most in need of contact</string>
+    <string name="family_sort_degree">Relationship degree</string>
+    <string name="family_sort_name">Name (A–Z)</string>
+    <string name="family_sort_last_contact">Oldest contact</string>
+    <string name="family_filter_degree_title">Relationship degree</string>
+    <string name="family_reset_filters">Reset</string>
+    <string name="family_apply_filters">Apply</string>
+    <string name="family_no_results_title">No matching relatives</string>
+    <string name="family_no_results_desc">Try a different search or reset your filters.</string>
+    <string name="family_add_from_contacts">From Contacts</string>
+
+    <!-- Memories & Templates Screen -->
+    <string name="memories_screen_title">Memories &amp; Templates</string>
+    <string name="memories_tab_memories">Memories</string>
+    <string name="memories_tab_occasions">Occasions</string>
+    <string name="memories_tab_templates">Templates</string>
+    <string name="memories_empty_title">Save your cherished moments</string>
+    <string name="memories_empty_desc">Add a note or photo from family gatherings, stored privately on your device only.</string>
+    <string name="memories_add_cta">Add Memory</string>
+    <string name="memories_add_sheet_title">New Family Memory</string>
+    <string name="memories_field_title">Memory title</string>
+    <string name="memories_field_title_hint">e.g. Friday lunch at home</string>
+    <string name="memories_field_desc">Details</string>
+    <string name="memories_field_desc_hint">Write something you want to remember…</string>
+    <string name="memories_pick_photo">Add photo (optional)</string>
+    <string name="memories_change_photo">Change photo</string>
+    <string name="memories_remove_photo">Remove</string>
+    <string name="memories_select_relative">Select relative</string>
+    <string name="memories_saved_toast">Memory saved</string>
+    <string name="memories_deleted_toast">Memory deleted</string>
+    <string name="memories_error_empty">Please enter a title and choose a relative</string>
+    <string name="memories_photo_save_error">Could not save photo, please try again</string>
+    <string name="occasions_friday_title">Blessed Friday</string>
+    <string name="occasions_friday_today">It\'s Friday · Share a warm prayer with family</string>
+    <string name="occasions_friday_in_days">In %1$d days · Prepare your warm greetings</string>
+    <string name="occasions_friday_cta">Share Friday message</string>
+    <string name="occasions_eid_title">Eids &amp; Gatherings</string>
+    <string name="occasions_eid_desc">Send warm greetings to your loved ones in one tap using ready templates.</string>
+    <string name="occasions_notes_section">From your notes</string>
+    <string name="occasions_notes_empty">Add notes to relatives (like birthdays or check-ups) to see them here.</string>
+    <string name="occasions_send_greeting">Send greeting</string>
+    <string name="templates_add_cta">Add Template</string>
+    <string name="templates_add_sheet_title">New Message Template</string>
+    <string name="templates_field_title">Template title</string>
+    <string name="templates_field_title_hint">e.g. Quick check-in</string>
+    <string name="templates_field_content">Message text</string>
+    <string name="templates_field_content_hint">Write your reusable message…</string>
+    <string name="templates_field_category">Category</string>
+    <string name="templates_copy">Copy</string>
+    <string name="templates_copied_toast">Message copied</string>
+    <string name="templates_saved_toast">Template saved</string>
+    <string name="templates_deleted_toast">Template deleted</string>
+    <string name="templates_default_label">Built-in</string>
+    <string name="templates_custom_label">Saved</string>
+
+    <!-- Quick Message Bottom Sheet -->
+    <string name="quick_msg_title">Quick message to %1$s</string>
+    <string name="quick_msg_subtitle">Choose an occasion and edit the text before sending via WhatsApp.</string>
+    <string name="quick_msg_edit_label">Message text</string>
+    <string name="quick_msg_send_wa">Send via WhatsApp</string>
+    <string name="quick_msg_copy_only">Copy text only</string>
+    <string name="occasion_friday">Friday</string>
+    <string name="occasion_eid">Eid</string>
+    <string name="occasion_check_in">Check-in</string>
+    <string name="occasion_recovery">Recovery Dua</string>
+    <string name="occasion_general">Warm Note</string>
+
+    <!-- Relative Detail Screen -->
+    <string name="detail_quick_messages">Quick Messages</string>
+    <string name="detail_timeline">History &amp; Memories</string>
+    <string name="detail_timeline_empty">No logs or memories yet — reach out or save a memory.</string>
+    <string name="detail_log_action">Log</string>
+    <string name="detail_add_memory">Add Memory</string>
+    <string name="detail_qr_share">Share QR Card</string>
+    <string name="detail_qr_subtitle">Scan this code to save %1$s\'s contact info offline on another phone.</string>
+    <string name="detail_delete_title">Delete %1$s?</string>
+    <string name="detail_delete_desc">This permanently removes the relative along with all logs and memories from your device.</string>
+    <string name="detail_delete_confirm">Delete</string>
+    <string name="detail_interval_label">Remind every %1$d days</string>
+    <string name="detail_memory_badge">Memory</string>
+
+    <!-- 2-Step Onboarding -->
+    <string name="onboarding_step_progress">Step %1$d of 2</string>
+    <string name="onboarding_step1_title">Pick your 3 closest relatives</string>
+    <string name="onboarding_step1_subtitle">Select them via the system picker in seconds — no contacts permission required.</string>
+    <string name="onboarding_name_optional_label">Your name for greetings (optional)</string>
+    <string name="onboarding_name_optional_hint">e.g. Omar</string>
+    <string name="onboarding_pick_contact_btn">Add from Contacts</string>
+    <string name="onboarding_add_manual_btn">Add Manually</string>
+    <string name="onboarding_privacy_no_contacts">All data stays on your device · Zero contacts or call-log permissions requested.</string>
+    <string name="onboarding_next_btn">Continue</string>
+    <string name="onboarding_skip_btn">Skip for now</string>
+    <string name="onboarding_step2_title">Calm reminders · Total privacy</string>
+    <string name="onboarding_step2_subtitle">Choose a convenient time for at most one gentle daily reminder.</string>
+    <string name="onboarding_enable_notif_title">Enable reminder notifications</string>
+    <string name="onboarding_enable_notif_desc">At most one gentle notification when it is time to check in.</string>
+    <string name="onboarding_notif_granted">Enabled</string>
+    <string name="onboarding_notif_enable_btn">Enable</string>
+    <string name="onboarding_reminder_time_title">Daily reminder time</string>
+    <string name="onboarding_custom_time">Custom time</string>
+    <string name="onboarding_local_only_title">100% On-Device Only</string>
+    <string name="onboarding_local_only_desc">No internet, no cloud accounts, no tracking. All names, logs, and memories stay solely on your phone.</string>
+    <string name="onboarding_start_btn">Start with Silah</string>
+    <string name="onboarding_contact_added_toast">Added %1$s</string>
+
+    <!-- Settings v2.1 -->
+    <string name="settings_v2_title">Settings</string>
+    <string name="settings_section_appearance">Appearance &amp; Typography</string>
+    <string name="settings_section_reminders">Reminders &amp; Occasions</string>
+    <string name="settings_section_data">Data &amp; Backup</string>
+    <string name="settings_section_about">Privacy &amp; Support</string>
+    <string name="settings_language">App Language</string>
+    <string name="settings_font_picker_title">Arabic Font</string>
+    <string name="settings_font_preview">Silah brings peace &amp; barakah — 12345</string>
+    <string name="settings_reminder_due">Due relative reminders</string>
+    <string name="settings_reminder_due_desc">At most one daily notification</string>
+    <string name="settings_reminder_weekly">Weekly encouragement</string>
+    <string name="settings_reminder_weekly_desc">A gentle summary of your week</string>
+    <string name="settings_reminder_monthly">Monthly summary</string>
+    <string name="settings_reminder_monthly_desc">Warm overview of your connections</string>
+    <string name="settings_reminder_time">Daily reminder time</string>
+    <string name="settings_export_json">Export Backup (JSON)</string>
+    <string name="settings_export_json_desc">Save your data file wherever you choose</string>
+    <string name="settings_import_json">Restore from Backup</string>
+    <string name="settings_import_json_desc">Restore relatives and logs from JSON</string>
+    <string name="settings_privacy_badge_title">Zero-Cloud Privacy</string>
+    <string name="settings_privacy_badge_desc">No internet permission, no contacts or call-log permissions. All data stays strictly on your device.</string>
+    <string name="settings_edit_profile">Edit Profile</string>
+    <string name="settings_default_user_name">Dear User</string>
+    <string name="settings_why_kinship">Why Keep Kin Ties?</string>
+    <string name="settings_support_app">Support Silah</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_brand_title">Silah</string>
+    <string name="widget_badge_waiting">%1$d waiting</string>
+    <string name="widget_badge_all_good">All good</string>
+    <string name="widget_empty_message">All caught up with everyone today\nTap to open or add a relative</string>
+    <string name="widget_add_desc">Add relative</string>
+    <string name="widget_refresh_desc">Refresh list</string>
+    <string name="widget_call_desc">Call</string>
+    <string name="widget_chat_desc">WhatsApp</string>
+    <string name="widget_status_warm">Start connecting warmly</string>
+    <string name="widget_status_due_today">Due today</string>
+    <string name="widget_status_overdue">%1$d days overdue</string>
+    <string name="widget_status_due_soon">Check in soon</string>
+    <string name="widget_status_good">Last contact: %1$s</string>
+    <string name="dial_error_toast">Could not open phone dialer</string>
+    <string name="whatsapp_error_toast">Could not open WhatsApp or SMS</string>
+    <string name="no_phone_number_toast">No phone number saved for this relative</string>
 </resources>
 

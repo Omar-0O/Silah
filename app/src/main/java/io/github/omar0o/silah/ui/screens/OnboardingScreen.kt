@@ -1,746 +1,493 @@
 package io.github.omar0o.silah.ui.screens
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
+import android.Manifest
+import android.app.TimePickerDialog
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import io.github.omar0o.silah.R
+import io.github.omar0o.silah.ui.components.SilaAvatar
+import io.github.omar0o.silah.ui.components.SilaAvatarSize
+import io.github.omar0o.silah.ui.components.SilaButton
+import io.github.omar0o.silah.ui.components.SilaButtonSize
+import io.github.omar0o.silah.ui.components.SilaButtonStyle
+import io.github.omar0o.silah.ui.components.SilaCard
+import io.github.omar0o.silah.ui.components.SilaChip
+import io.github.omar0o.silah.ui.components.SilaIcons
+import io.github.omar0o.silah.ui.components.SilaSettingRow
+import io.github.omar0o.silah.ui.components.SilaTextField
+import io.github.omar0o.silah.ui.dialogs.AddEditRelativeDialog
+import io.github.omar0o.silah.ui.theme.SilaTheme
+import io.github.omar0o.silah.ui.theme.withTabularNumbers
 import io.github.omar0o.silah.viewmodel.RelativeSheetState
 import io.github.omar0o.silah.viewmodel.RelativeViewModel
+import java.util.Locale
 
-data class OnboardingItem(
-    val titleAr: String,
-    val titleEn: String,
-    val subtitleAr: String,
-    val subtitleEn: String,
-    val illustrationEmoji: String = ""
-)
-
+/**
+ * Task 3.6 · Zero-Friction 2-Step Onboarding (Play-Safe, Design System v2.1).
+ * Step 1: Pick your 3 closest relatives via Native Contact Picker (zero broad permissions).
+ * Step 2: Contextual POST_NOTIFICATIONS (Android 13+) + daily reminder time + local-only privacy.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OnboardingScreen(
     viewModel: RelativeViewModel,
     onFinished: () -> Unit
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val selectedLanguage by viewModel.selectedLanguage.collectAsState()
+    val context = LocalContext.current
+    val lang by viewModel.selectedLanguage.collectAsState()
     val savedName by viewModel.userName.collectAsState()
-    val savedGender by viewModel.userGender.collectAsState()
+    val relatives by viewModel.relatives.collectAsState()
+    val reminderHour by viewModel.reminderHour.collectAsState()
+    val reminderMinute by viewModel.reminderMinute.collectAsState()
     val sheetState by viewModel.sheetState.collectAsState()
 
-    var nameInput by remember { mutableStateOf(savedName) }
-    var genderInput by remember { mutableStateOf(savedGender) }
-    var currentPage by remember { mutableIntStateOf(0) }
-    var showNameError by remember { mutableStateOf(false) }
-    var showRelativeError by remember { mutableStateOf(false) }
+    val hasPicked by viewModel.hasPendingPickedContact.collectAsState()
+    val pickedName by viewModel.pickedContactName.collectAsState()
+    val pickedPhone by viewModel.pickedContactPhone.collectAsState()
 
-    val currentRelatives by viewModel.relatives.collectAsState()
-    LaunchedEffect(currentRelatives) {
-        if (currentRelatives.isNotEmpty()) {
-            showRelativeError = false
-        }
-    }
-
-    val pages = 4
-
-    // Main scaffold
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFFF5F7FA))
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-
-            // ── Top teal header ────────────────────────────────────────────────
-            AnimatedContent(
-                targetState = currentPage,
-                transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) },
-                label = "header"
-            ) { page ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color(0xFF0A5C60), Color(0xFF0E7075), Color(0xFF1A9499))
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                        modifier = Modifier
-                            .statusBarsPadding()
-                            .padding(horizontal = 24.dp, vertical = 20.dp)
-                    ) {
-                        // Logo / emoji illustration
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(72.dp)
-                                .shadow(8.dp, CircleShape)
-                                .clip(CircleShape)
-                                .background(Color.White)
-                        ) {
-                            when (page) {
-                                0 -> androidx.compose.foundation.Image(
-                                    painter = painterResource(id = R.drawable.app_logo),
-                                    contentDescription = null,
-                                    modifier = Modifier.fillMaxSize().clip(CircleShape)
-                                )
-                                1 -> Text("✏️", fontSize = 28.sp)
-                                2 -> Text("📱", fontSize = 28.sp)
-                                else -> Text("🌿", fontSize = 28.sp)
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        Text(
-                            text = when (page) {
-                                0 -> stringResource(R.string.onboarding_title_0)
-                                1 -> stringResource(R.string.onboarding_title_1)
-                                2 -> stringResource(R.string.onboarding_title_2)
-                                else -> stringResource(R.string.onboarding_title_3)
-                            },
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White,
-                            textAlign = TextAlign.Center
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Text(
-                            text = when (page) {
-                                0 -> stringResource(R.string.onboarding_sub_0)
-                                1 -> stringResource(R.string.onboarding_sub_1)
-                                2 -> stringResource(R.string.onboarding_sub_2)
-                                else -> stringResource(R.string.onboarding_sub_3)
-                            },
-                            fontSize = 12.sp,
-                            color = Color(0xFFB8DDE0),
-                            textAlign = TextAlign.Center,
-                            lineHeight = 18.sp
-                        )
-                    }
-                }
+    var currentStep by remember { mutableIntStateOf(0) }
+    var nameInput by remember(savedName) { mutableStateOf(savedName) }
+    var notificationsGranted by remember {
+        mutableStateOf(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+            } else {
+                true
             }
-
-            // ── Page content (only the form/page body slides) ──────────────────
-            AnimatedContent(
-                targetState = currentPage,
-                transitionSpec = {
-                    if (targetState > initialState) {
-                        // Forward: new page enters from RIGHT, old exits to LEFT
-                        slideInHorizontally(tween(300)) { it } + fadeIn(tween(200)) togetherWith
-                                slideOutHorizontally(tween(300)) { -it } + fadeOut(tween(200))
-                    } else {
-                        // Back: new page enters from LEFT, old exits to RIGHT
-                        slideInHorizontally(tween(300)) { -it } + fadeIn(tween(200)) togetherWith
-                                slideOutHorizontally(tween(300)) { it } + fadeOut(tween(200))
-                    }
-                },
-                label = "page_content",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) { page ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 24.dp, vertical = 16.dp)
-                ) {
-                    when (page) {
-                        // ── Page 0: Language ─────────────────────────────
-                        0 -> LanguagePage(selectedLanguage, viewModel)
-                        // ── Page 1: Name & Gender ────────────────────────
-                        1 -> NameGenderPage(
-                            nameInput = nameInput,
-                            genderInput = genderInput,
-                            showNameError = showNameError,
-                            selectedLanguage = selectedLanguage,
-                            onNameChange = {
-                                nameInput = it
-                                if (it.trim().isNotEmpty()) showNameError = false
-                            },
-                            onGenderChange = { genderInput = it }
-                        )
-                        // ── Page 2: Import contacts ───────────────────────
-                        2 -> ImportRelativesPage(
-                            viewModel = viewModel,
-                            selectedLanguage = selectedLanguage,
-                            showRelativeError = showRelativeError
-                        )
-                        // ── Page 3: Summary ───────────────────────────────
-                        else -> SummaryPage(selectedLanguage)
-                    }
-                }
-            }
-
-            // ── Fixed Bottom Controls (Dots + Navigation Buttons) ──────────────
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color(0xFFF5F7FA))
-                    .navigationBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                // Dot indicators
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    repeat(pages) { index ->
-                        val isActive = index == currentPage
-                        Box(
-                            modifier = Modifier
-                                .animateContentSize()
-                                .height(8.dp)
-                                .width(if (isActive) 24.dp else 8.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isActive) Color(0xFF0E7075) else Color(0xFFCBD5E1)
-                                )
-                        )
-                    }
-                }
-
-                // Navigation buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Back button with smooth enter/exit animation
-                    AnimatedVisibility(
-                        visible = currentPage > 0,
-                        enter = fadeIn(tween(200)) + expandHorizontally(tween(200)),
-                        exit = fadeOut(tween(150)) + shrinkHorizontally(tween(150))
-                    ) {
-                        OutlinedButton(
-                            onClick = { currentPage-- },
-                            shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(1.5.dp, Color(0xFFCBD5E1)),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = Color.White
-                            ),
-                            modifier = Modifier.size(52.dp),
-                            contentPadding = PaddingValues(0.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                                tint = Color(0xFF475569),
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-
-                    // Next / Finish button
-                    Button(
-                        onClick = {
-                            when (currentPage) {
-                                1 -> {
-                                    if (nameInput.trim().isEmpty()) {
-                                        showNameError = true
-                                        return@Button
-                                    }
-                                    viewModel.saveUserProfile(nameInput.trim(), genderInput)
-                                    currentPage++
-                                }
-                                2 -> {
-                                    if (currentRelatives.isEmpty() && viewModel.relatives.value.isEmpty()) {
-                                        showRelativeError = true
-                                        return@Button
-                                    }
-                                    showRelativeError = false
-                                    currentPage++
-                                }
-                                pages - 1 -> {
-                                    viewModel.closeSheet()
-                                    onFinished()
-                                }
-                                else -> currentPage++
-                            }
-                        },
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF0E7075),
-                            contentColor = Color.White
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 2.dp,
-                            pressedElevation = 6.dp
-                        ),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(52.dp)
-                    ) {
-                        Text(
-                            text = if (currentPage < pages - 1) {
-                                stringResource(R.string.continue_text)
-                            } else {
-                                stringResource(R.string.get_started)
-                            },
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                        if (currentPage < pages - 1) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    when (sheetState) {
-        is RelativeSheetState.AddEditRelative -> {
-            io.github.omar0o.silah.ui.dialogs.AddEditRelativeDialog(
-                viewModel = viewModel,
-                relativeToEdit = null,
-                onDismiss = { viewModel.closeSheet() }
-            )
-        }
-        RelativeSheetState.ImportContacts -> {
-            io.github.omar0o.silah.ui.dialogs.ImportContactsDialog(
-                viewModel = viewModel,
-                onDismiss = { viewModel.closeSheet() }
-            )
-        }
-        else -> Unit
-    }
-}
-
-// ── Language Selection Page ─────────────────────────────────────────────────
-@Composable
-private fun LanguagePage(selectedLanguage: String, viewModel: RelativeViewModel) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.choose_language_prompt),
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF334155)
         )
-        Spacer(modifier = Modifier.height(20.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            LangCard(
-                label = "العربية",
-                emoji = "🇸🇦",
-                selected = selectedLanguage == "ar",
-                modifier = Modifier.weight(1f)
-            ) { viewModel.selectLanguage("ar") }
-            LangCard(
-                label = "English",
-                emoji = "🇬🇧",
-                selected = selectedLanguage == "en",
-                modifier = Modifier.weight(1f)
-            ) { viewModel.selectLanguage("en") }
+    }
+
+    val notificationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        notificationsGranted = granted
+        if (granted) {
+            viewModel.toggleNotifyDueRelatives(true)
         }
     }
-}
 
-@Composable
-private fun LangCard(
-    label: String,
-    emoji: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Card(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) Color(0xFFE0F2F1) else Color.White
-        ),
-        border = androidx.compose.foundation.BorderStroke(
-            if (selected) 2.dp else 1.dp,
-            if (selected) Color(0xFF0E7075) else Color(0xFFE2E8F0)
-        ),
-        elevation = CardDefaults.cardElevation(if (selected) 4.dp else 1.dp)
-    ) {
+    val addedToastFormat = stringResource(R.string.onboarding_contact_added_toast)
+
+    // Auto-add picked contact cleanly during onboarding (zero broad READ_CONTACTS permission)
+    LaunchedEffect(hasPicked) {
+        if (hasPicked && pickedName.isNotBlank()) {
+            val degree = viewModel.suggestRelationshipDegree(pickedName)
+            viewModel.addRelative(
+                name = pickedName.trim(),
+                phone = pickedPhone.trim(),
+                relationshipDegree = degree,
+                intervalDays = degree.defaultIntervalDays
+            )
+            Toast.makeText(
+                context,
+                String.format(addedToastFormat, pickedName.trim()),
+                Toast.LENGTH_SHORT
+            ).show()
+            viewModel.clearPickedContact()
+        }
+    }
+
+    val layoutDirection = if (lang == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
+    val timePresets = remember { listOf(9 to 0, 14 to 0, 19 to 0, 21 to 0) }
+
+    CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = SilaTheme.spacing.xl, vertical = SilaTheme.spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(SilaTheme.spacing.lg)
         ) {
-            Text(emoji, fontSize = 28.sp)
-            Text(
-                label,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (selected) Color(0xFF0E7075) else Color(0xFF334155)
-            )
-        }
-    }
-}
-
-// ── Name & Gender Page ──────────────────────────────────────────────────────
-@Composable
-private fun NameGenderPage(
-    nameInput: String,
-    genderInput: String,
-    showNameError: Boolean,
-    selectedLanguage: String,
-    onNameChange: (String) -> Unit,
-    onGenderChange: (String) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        OutlinedTextField(
-            value = nameInput,
-            onValueChange = onNameChange,
-            label = {
-                Text(stringResource(R.string.your_name_label))
-            },
-            placeholder = {
-                Text(
-                    stringResource(R.string.name_placeholder),
-                    color = Color(0xFFB0B8C1)
-                )
-            },
-            isError = showNameError && nameInput.trim().isEmpty(),
-            supportingText = if (showNameError && nameInput.trim().isEmpty()) {
-                { Text(stringResource(R.string.name_required_error), color = MaterialTheme.colorScheme.error) }
-            } else null,
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF0E7075),
-                unfocusedBorderColor = Color(0xFFCBD5E1),
-                focusedLabelColor = Color(0xFF0E7075),
-                focusedContainerColor = Color(0xFFF8FAFC),
-                unfocusedContainerColor = Color(0xFFF8FAFC)
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Text(
-            text = stringResource(R.string.gender_prompt),
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF334155)
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            GenderCard(
-                label = stringResource(R.string.gender_male),
-                selected = genderInput == "male",
-                color = Color(0xFF0E7075),
-                bgColor = Color(0xFFE0F2F1),
-                modifier = Modifier.weight(1f)
-            ) { onGenderChange("male") }
-
-            GenderCard(
-                label = stringResource(R.string.gender_female),
-                selected = genderInput == "female",
-                color = Color(0xFF0E7075),
-                bgColor = Color(0xFFE0F2F1),
-                modifier = Modifier.weight(1f)
-            ) { onGenderChange("female") }
-        }
-    }
-}
-
-@Composable
-private fun GenderCard(
-    label: String,
-    selected: Boolean,
-    color: Color,
-    bgColor: Color,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Card(
-        onClick = onClick,
-        modifier = modifier.height(56.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) bgColor else Color.White
-        ),
-        border = BorderStroke(
-            if (selected) 2.dp else 1.dp,
-            if (selected) color else Color(0xFFCBD5E1)
-        ),
-        elevation = CardDefaults.cardElevation(if (selected) 3.dp else 0.dp)
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = label,
-                fontSize = 16.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) color else Color(0xFF334155)
-            )
-        }
-    }
-}
-
-// ── Import Relatives Page ───────────────────────────────────────────────────
-@Composable
-private fun ImportRelativesPage(
-    viewModel: RelativeViewModel,
-    selectedLanguage: String,
-    showRelativeError: Boolean
-) {
-    val currentRelatives by viewModel.relatives.collectAsState()
-
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Action buttons: Contact Picker + Manual Entry
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            // Import from contacts button
-            Button(
-                onClick = { viewModel.launchContactPicker() },
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF0E7075),
-                    contentColor = Color.White
-                ),
-                modifier = Modifier
-                    .weight(1.3f)
-                    .height(50.dp)
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    stringResource(R.string.from_contacts),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
-                )
-            }
-
-            // Manual Entry button
-            OutlinedButton(
-                onClick = { viewModel.openAddRelativeDialog() },
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.5.dp, Color(0xFF0E7075)),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = Color(0xFF0E7075)
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp)
-            ) {
-                Text(
-                    stringResource(R.string.manual_entry),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        if (showRelativeError) {
-            Text(
-                stringResource(R.string.min_relative_error),
-                fontSize = 12.sp,
-                color = Color(0xFFD32F2F),
-                fontWeight = FontWeight.Medium
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
-        if (currentRelatives.isEmpty()) {
-            // Empty state
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
-                    .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(16.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("📋", fontSize = 38.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
+            // Top step indicator + quick language toggle
+            Column(verticalArrangement = Arrangement.spacedBy(SilaTheme.spacing.sm)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        stringResource(R.string.no_relatives_onboarding),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF64748B)
+                        text = stringResource(R.string.onboarding_step_progress, currentStep + 1),
+                        style = MaterialTheme.typography.labelLarge.withTabularNumbers(),
+                        color = MaterialTheme.colorScheme.primary
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        stringResource(R.string.tap_button_onboarding),
-                        fontSize = 12.sp,
-                        color = Color(0xFFB0B8C1),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 24.dp)
-                    )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(SilaTheme.spacing.xs)) {
+                        SilaChip(
+                            label = "العربية",
+                            selected = lang == "ar",
+                            onClick = { viewModel.selectLanguage("ar") }
+                        )
+                        SilaChip(
+                            label = "EN",
+                            selected = lang == "en",
+                            onClick = { viewModel.selectLanguage("en") }
+                        )
+                    }
+                }
+
+                // 2-segment progress bar
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(SilaTheme.spacing.sm)
+                ) {
+                    repeat(2) { idx ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(
+                                    if (idx <= currentStep) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.outlineVariant
+                                )
+                        )
+                    }
                 }
             }
-        } else {
-            Text(
-                pluralStringResource(R.plurals.added_relatives_count, currentRelatives.size, currentRelatives.size),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF334155)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(currentRelatives, key = { it.id }) { relative ->
-                    Card(
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF0E7075).copy(alpha = 0.25f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                io.github.omar0o.silah.ui.components.RelativeAvatar(
-                                    name = relative.name,
-                                    photoUri = relative.photoUri,
-                                    size = 38.dp,
-                                    fontSize = 15.sp
-                                )
-                                Column {
-                                    Text(
-                                        relative.name,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF1E293B)
+
+            // Animated Step Body
+            AnimatedContent(
+                targetState = currentStep,
+                transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) },
+                label = "onboarding_step",
+                modifier = Modifier.weight(1f)
+            ) { step ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(SilaTheme.spacing.lg)
+                ) {
+                    if (step == 0) {
+                        Column(verticalArrangement = Arrangement.spacedBy(SilaTheme.spacing.sm)) {
+                            Text(
+                                text = stringResource(R.string.onboarding_step1_title),
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.onboarding_step1_subtitle),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        SilaTextField(
+                            value = nameInput,
+                            onValueChange = { nameInput = it },
+                            label = stringResource(R.string.onboarding_name_optional_label),
+                            placeholder = stringResource(R.string.onboarding_name_optional_hint)
+                        )
+
+                        // Picked / Added Relatives List
+                        relatives.forEach { relative ->
+                            SilaCard {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(SilaTheme.spacing.md),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    SilaAvatar(
+                                        name = relative.name,
+                                        photoUri = relative.photoUri,
+                                        size = SilaAvatarSize.Medium
                                     )
-                                    if (relative.phone.isNotBlank()) {
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
                                         Text(
-                                            relative.phone,
-                                            fontSize = 11.sp,
-                                            color = Color(0xFF64748B)
+                                            text = "${relative.name} · ${relative.relationshipDegree.displayLabel(lang)}",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = stringResource(
+                                                R.string.detail_interval_label,
+                                                relative.contactIntervalDays
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall.withTabularNumbers(),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    IconButton(onClick = { viewModel.deleteRelative(relative) }) {
+                                        Icon(
+                                            imageVector = SilaIcons.Close,
+                                            contentDescription = stringResource(R.string.delete),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp)
                                         )
                                     }
                                 }
                             }
-                            IconButton(
-                                onClick = { viewModel.deleteRelative(relative) },
-                                modifier = Modifier.size(30.dp)
+                        }
+
+                        SilaButton(
+                            text = stringResource(R.string.onboarding_pick_contact_btn),
+                            onClick = { viewModel.launchContactPicker() },
+                            style = SilaButtonStyle.Tonal,
+                            size = SilaButtonSize.Large,
+                            leadingIcon = SilaIcons.Contacts,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        SilaButton(
+                            text = stringResource(R.string.onboarding_add_manual_btn),
+                            onClick = { viewModel.openAddRelativeDialog() },
+                            style = SilaButtonStyle.Outlined,
+                            size = SilaButtonSize.Small,
+                            leadingIcon = SilaIcons.Add,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Text(
+                            text = stringResource(R.string.onboarding_privacy_no_contacts),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(SilaTheme.spacing.sm)) {
+                            Text(
+                                text = stringResource(R.string.onboarding_step2_title),
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.onboarding_step2_subtitle),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        // Contextual Notification Permission Row (Android 13+)
+                        SilaSettingRow(
+                            title = stringResource(R.string.onboarding_enable_notif_title),
+                            subtitle = stringResource(R.string.onboarding_enable_notif_desc),
+                            leadingIcon = SilaIcons.Bell,
+                            trailingContent = {
+                                if (notificationsGranted) {
+                                    Text(
+                                        text = stringResource(R.string.onboarding_notif_granted),
+                                        style = MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                } else {
+                                    SilaButton(
+                                        text = stringResource(R.string.onboarding_notif_enable_btn),
+                                        onClick = {
+                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                            } else {
+                                                notificationsGranted = true
+                                                viewModel.toggleNotifyDueRelatives(true)
+                                            }
+                                        },
+                                        style = SilaButtonStyle.Tonal,
+                                        size = SilaButtonSize.Small
+                                    )
+                                }
+                            }
+                        )
+
+                        // Daily Reminder Time Selector
+                        Column(verticalArrangement = Arrangement.spacedBy(SilaTheme.spacing.sm)) {
+                            Text(
+                                text = stringResource(R.string.onboarding_reminder_time_title),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(SilaTheme.spacing.sm),
+                                verticalArrangement = Arrangement.spacedBy(SilaTheme.spacing.sm)
+                            ) {
+                                timePresets.forEach { (h, m) ->
+                                    val label = formatTimeLabel(h, m, lang)
+                                    SilaChip(
+                                        label = label,
+                                        selected = reminderHour == h && reminderMinute == m,
+                                        onClick = { viewModel.updateReminderTime(h, m) }
+                                    )
+                                }
+                                SilaChip(
+                                    label = stringResource(R.string.onboarding_custom_time),
+                                    selected = timePresets.none { it.first == reminderHour && it.second == reminderMinute },
+                                    leadingIcon = SilaIcons.Schedule,
+                                    onClick = {
+                                        TimePickerDialog(
+                                            context,
+                                            { _, h, m -> viewModel.updateReminderTime(h, m) },
+                                            reminderHour,
+                                            reminderMinute,
+                                            false
+                                        ).show()
+                                    }
+                                )
+                            }
+                        }
+
+                        // 100% Local-Only Privacy Card
+                        SilaCard(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(SilaTheme.spacing.md),
+                                verticalAlignment = Alignment.Top
                             ) {
                                 Icon(
-                                    Icons.Default.Close,
+                                    imageVector = SilaIcons.Leaf,
                                     contentDescription = null,
-                                    tint = Color(0xFFEF5350),
-                                    modifier = Modifier.size(16.dp)
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp)
                                 )
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.onboarding_local_only_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.onboarding_local_only_desc),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-    }
-}
 
-// ── Summary Page ─────────────────────────────────────────────────────────────
-@Composable
-private fun SummaryPage(selectedLanguage: String) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        val features = listOf(
-            Pair("🔔", stringResource(R.string.feature_smart_reminders)),
-            Pair("📞", stringResource(R.string.feature_call_detect)),
-            Pair("🔒", stringResource(R.string.feature_private)),
-            Pair("✨", stringResource(R.string.feature_free))
-        )
-
-        features.forEach { (emoji, text) ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFFE0F2F1))
-                ) {
-                    Text(emoji, fontSize = 18.sp)
+            // Bottom Navigation Buttons
+            Column(verticalArrangement = Arrangement.spacedBy(SilaTheme.spacing.xs)) {
+                if (currentStep == 0) {
+                    SilaButton(
+                        text = stringResource(R.string.onboarding_next_btn),
+                        onClick = {
+                            if (nameInput.isNotBlank()) {
+                                viewModel.saveUserProfile(nameInput.trim(), viewModel.userGender.value)
+                            }
+                            currentStep = 1
+                        },
+                        style = SilaButtonStyle.Primary,
+                        size = SilaButtonSize.Large,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (relatives.isEmpty()) {
+                        SilaButton(
+                            text = stringResource(R.string.onboarding_skip_btn),
+                            onClick = { currentStep = 1 },
+                            style = SilaButtonStyle.Text,
+                            size = SilaButtonSize.Small,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(SilaTheme.spacing.sm)
+                    ) {
+                        SilaButton(
+                            text = stringResource(R.string.back),
+                            onClick = { currentStep = 0 },
+                            style = SilaButtonStyle.Outlined,
+                            size = SilaButtonSize.Large,
+                            modifier = Modifier.weight(0.4f)
+                        )
+                        SilaButton(
+                            text = stringResource(R.string.onboarding_start_btn),
+                            onClick = {
+                                if (nameInput.isNotBlank()) {
+                                    viewModel.saveUserProfile(nameInput.trim(), viewModel.userGender.value)
+                                }
+                                if (notificationsGranted) {
+                                    viewModel.toggleNotifyDueRelatives(true)
+                                }
+                                onFinished()
+                            },
+                            style = SilaButtonStyle.Primary,
+                            size = SilaButtonSize.Large,
+                            modifier = Modifier.weight(0.6f)
+                        )
+                    }
                 }
-                Text(
-                    text,
-                    fontSize = 14.sp,
-                    color = Color(0xFF334155),
-                    lineHeight = 20.sp,
-                    modifier = Modifier.weight(1f)
-                )
             }
         }
     }
+
+    if (sheetState is RelativeSheetState.AddEditRelative) {
+        AddEditRelativeDialog(
+            viewModel = viewModel,
+            relativeToEdit = null,
+            onDismiss = { viewModel.closeSheet() }
+        )
+    }
+}
+
+private fun formatTimeLabel(hour: Int, minute: Int, lang: String): String {
+    val isPm = hour >= 12
+    val h12 = when {
+        hour == 0 -> 12
+        hour > 12 -> hour - 12
+        else -> hour
+    }
+    val period = if (lang == "en") {
+        if (isPm) "PM" else "AM"
+    } else {
+        if (isPm) "م" else "ص"
+    }
+    return String.format(Locale.US, "%d:%02d %s", h12, minute, period)
 }

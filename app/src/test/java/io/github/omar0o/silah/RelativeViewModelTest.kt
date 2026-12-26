@@ -280,6 +280,7 @@ class RelativeViewModelTest {
         override suspend fun getAllTemplatesOnce(): List<QuickTemplate> = emptyList()
         override suspend fun insertTemplate(template: QuickTemplate) = Unit
         override suspend fun insertTemplates(templates: List<QuickTemplate>) = Unit
+        override suspend fun deleteTemplate(template: QuickTemplate) = Unit
     }
 
     private class FakeFamilyMemoryDao : FamilyMemoryDao {

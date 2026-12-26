@@ -24,6 +24,7 @@ import io.github.omar0o.silah.data.model.MessageOccasion
 import io.github.omar0o.silah.data.model.RelationshipDegree
 import io.github.omar0o.silah.data.model.RelativeGender
 import io.github.omar0o.silah.data.model.RelativeStatus
+import io.github.omar0o.silah.data.model.TemplateCategory
 import io.github.omar0o.silah.domain.usecase.BackupRestoreUseCase
 import io.github.omar0o.silah.domain.usecase.CalculateRelativeStatusUseCase
 import io.github.omar0o.silah.domain.usecase.ClassifyRelationshipUseCase
@@ -48,6 +49,13 @@ sealed interface AppAction {
     data object ExportBackup : AppAction
     data object ImportBackup : AppAction
     data object PickContact : AppAction
+}
+
+enum class RelativeSortOrder {
+    URGENCY,
+    DEGREE,
+    NAME,
+    LAST_CONTACT
 }
 
 /**
@@ -92,9 +100,13 @@ class RelativeViewModel @Inject constructor(
         DateUtils.getLast7DaysActivity(logsList.map { it.timestamp })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), List(7) { false })
 
-    // Search & Filter state
+    // Search, Filter & Sort state
     val searchQuery = MutableStateFlow("")
     val selectedDegreeFilter = MutableStateFlow<RelationshipDegree?>(null)
+    val sortOrder = MutableStateFlow(RelativeSortOrder.URGENCY)
+
+    private val _snoozedRelativeIds = MutableStateFlow<Set<Int>>(emptySet())
+    val snoozedRelativeIds: StateFlow<Set<Int>> = _snoozedRelativeIds.asStateFlow()
 
     val filteredRelatives: StateFlow<List<Relative>> = getFilteredRelativesUseCase(
         relatives = relatives,
@@ -475,6 +487,66 @@ class RelativeViewModel @Inject constructor(
     }
 
     fun getLogsForRelative(relativeId: Int) = repository.getLogsForRelative(relativeId)
+
+    fun getMemoriesForRelative(relativeId: Int) = repository.getMemoriesForRelative(relativeId)
+
+    fun setSortOrder(order: RelativeSortOrder) {
+        sortOrder.value = order
+    }
+
+    fun snoozeRelativeTomorrow(relative: Relative) {
+        _snoozedRelativeIds.value = _snoozedRelativeIds.value + relative.id
+        reminderManager.scheduleReminderForRelative(relative)
+    }
+
+    fun addMemory(
+        relativeId: Int,
+        relativeName: String,
+        title: String,
+        description: String,
+        imagePath: String? = null
+    ) {
+        viewModelScope.launch(ioDispatcher) {
+            repository.insertMemory(
+                FamilyMemory(
+                    relativeId = relativeId,
+                    relativeName = relativeName.trim(),
+                    title = title.trim(),
+                    description = description.trim(),
+                    imagePath = imagePath,
+                    timestamp = System.currentTimeMillis()
+                )
+            )
+        }
+    }
+
+    fun deleteMemory(memory: FamilyMemory) {
+        viewModelScope.launch(ioDispatcher) {
+            repository.deleteMemory(memory)
+        }
+    }
+
+    fun addTemplate(
+        title: String,
+        content: String,
+        category: TemplateCategory
+    ) {
+        viewModelScope.launch(ioDispatcher) {
+            repository.insertTemplate(
+                QuickTemplate(
+                    title = title.trim(),
+                    content = content.trim(),
+                    category = category
+                )
+            )
+        }
+    }
+
+    fun deleteTemplate(template: QuickTemplate) {
+        viewModelScope.launch(ioDispatcher) {
+            repository.deleteTemplate(template)
+        }
+    }
 
     fun confirmContactedFromDialog(
         relativeId: Int,

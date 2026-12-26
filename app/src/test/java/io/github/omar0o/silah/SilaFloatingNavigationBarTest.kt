@@ -56,13 +56,13 @@ class SilaFloatingNavigationBarTest {
 
     @Test
     fun `tab enum labels and icons are defined properly`() {
-        assertEquals("الرئيسية", SilaTab.DASHBOARD.label("ar"))
-        assertEquals("Dashboard", SilaTab.DASHBOARD.label("en"))
+        assertEquals("صلتك", SilaTab.HOME.label("ar"))
+        assertEquals("Home", SilaTab.HOME.label("en"))
 
-        assertEquals("الأرحام", SilaTab.RELATIVES.label("ar"))
-        assertEquals("Relatives", SilaTab.RELATIVES.label("en"))
+        assertEquals("العائلة", SilaTab.FAMILY.label("ar"))
+        assertEquals("Family", SilaTab.FAMILY.label("en"))
 
-        assertEquals("حسابي", SilaTab.PROFILE.label("ar"))
-        assertEquals("Profile", SilaTab.PROFILE.label("en"))
+        assertEquals("الذكريات", SilaTab.MEMORIES.label("ar"))
+        assertEquals("Memories", SilaTab.MEMORIES.label("en"))
     }
 }

@@ -72,6 +72,9 @@ interface QuickTemplateDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTemplates(templates: List<QuickTemplate>)
+
+    @Delete
+    suspend fun deleteTemplate(template: QuickTemplate)
 }
 
 @Dao

@@ -4,95 +4,96 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
+    android:layoutDirection="locale"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="14dp">
 
     <!-- Widget Header -->
     <RelativeLayout
         android:id="@+id/widget_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingBottom="8dp">
+        android:paddingBottom="10dp">
 
-        <!-- Title & Sila Logo (Right aligned for RTL) -->
+        <!-- Title & Count Badge (Start aligned for locale RTL/LTR) -->
         <LinearLayout
             android:id="@+id/widget_brand_layout"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignParentRight="true"
+            android:layout_alignParentStart="true"
             android:layout_centerVertical="true"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:id="@+id/widget_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/widget_badge_background"
-                android:paddingLeft="8dp"
-                android:paddingRight="8dp"
-                android:paddingTop="3dp"
-                android:paddingBottom="3dp"
-                android:text="صِلَةِ ✨"
-                android:textColor="#926C00"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:layout_marginRight="6dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/widget_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="صِلَةِ 🌿"
-                android:textColor="#2D5A3D"
-                android:textSize="15sp"
+                android:text="@string/widget_brand_title"
+                android:textColor="@color/widget_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/widget_badge_background"
+                android:paddingStart="8dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="3dp"
+                android:text="@string/widget_badge_all_good"
+                android:textColor="@color/widget_on_secondary_container"
+                android:textSize="10.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Quick Action Buttons (Left aligned) -->
+        <!-- Quick Action Buttons (End aligned) -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignParentLeft="true"
+            android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <!-- Add Relative Quick Button -->
             <ImageView
                 android:id="@+id/widget_btn_add"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/widget_icon_btn_background"
+                android:contentDescription="@string/widget_add_desc"
+                android:padding="7dp"
                 android:src="@drawable/ic_widget_add"
-                android:padding="6dp"
-                android:contentDescription="إضافة قريب"
-                android:layout_marginRight="6dp" />
+                android:tint="@color/widget_on_primary_container" />
 
-            <!-- Manual Refresh Quick Button -->
             <ImageView
                 android:id="@+id/widget_btn_refresh"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/widget_icon_btn_background"
+                android:contentDescription="@string/widget_refresh_desc"
+                android:padding="7dp"
                 android:src="@drawable/ic_widget_refresh"
-                android:padding="6dp"
-                android:contentDescription="تحديث القائمة" />
+                android:tint="@color/widget_on_primary_container" />
         </LinearLayout>
     </RelativeLayout>
 
-    <!-- Scrollable ListView -->
+    <!-- Scannable Priority List (max 3 relatives) -->
     <ListView
         android:id="@+id/widget_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:divider="@android:color/transparent"
-        android:dividerHeight="6dp"
-        android:scrollbars="none"
-        android:nestedScrollingEnabled="true" />
+        android:dividerHeight="8dp"
+        android:nestedScrollingEnabled="true"
+        android:scrollbars="none" />
 
-    <!-- Empty View state when list has no due items or empty -->
+    <!-- Empty State -->
     <LinearLayout
         android:id="@+id/widget_empty"
         android:layout_width="match_parent"
@@ -102,23 +103,24 @@
         android:padding="16dp"
         android:visibility="gone">
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_empty_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🌸"
-            android:textSize="28sp" />
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_notification_sila"
+            android:tint="@color/widget_primary" />
 
         <TextView
             android:id="@+id/widget_empty_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="ما شاء الله! تواصلت مع الجميع اليوم 🌿\nإضغط للفتح أو إضافة قريب جديد"
-            android:textColor="#3F694D"
+            android:text="@string/widget_empty_message"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="12sp"
-            android:textStyle="bold"
-            android:layout_marginTop="6dp" />
+            android:textStyle="bold" />
     </LinearLayout>
 
 </LinearLayout>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Silah Design System v2.1 Widget Tokens (Dark) -->
+    <color name="widget_surface">#101513</color>
+    <color name="widget_card">#161D1A</color>
+    <color name="widget_border">#23302A</color>
+    <color name="widget_primary">#6EE7B7</color>
+    <color name="widget_primary_container">#144234</color>
+    <color name="widget_on_primary_container">#D7EFE6</color>
+    <color name="widget_secondary_container">#563722</color>
+    <color name="widget_on_secondary_container">#F5E6DA</color>
+    <color name="widget_text_primary">#ECEFE9</color>
+    <color name="widget_text_secondary">#A7B8B0</color>
+    <color name="widget_dot_good">#6EE7B7</color>
+    <color name="widget_dot_due_soon">#FCD34D</color>
+    <color name="widget_dot_overdue">#FCA58B</color>
+    <color name="widget_dot_warm">#E2B490</color>
+</resources>

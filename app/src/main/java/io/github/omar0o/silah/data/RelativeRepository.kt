@@ -110,4 +110,6 @@ open class RelativeRepository(
         communicationLogDao.existsLogAt(relativeId, timestamp) > 0
 
     suspend fun insertTemplate(template: QuickTemplate) = quickTemplateDao.insertTemplate(template)
+
+    suspend fun deleteTemplate(template: QuickTemplate) = quickTemplateDao.deleteTemplate(template)
 }
