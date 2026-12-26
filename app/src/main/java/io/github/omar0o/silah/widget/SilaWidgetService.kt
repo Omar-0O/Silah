@@ -102,7 +102,7 @@ class SilaWidgetFactory(private val context: Context) : RemoteViewsService.Remot
             RelativeStatus.DUE_SOON -> context.getString(R.string.widget_status_due_soon)
             RelativeStatus.GOOD -> context.getString(
                 R.string.widget_status_good,
-                DateUtils.formatRelativeTimeExact(relative.lastContactDate)
+                DateUtils.formatRelativeTimeExact(relative.lastContactDate, lang)
             )
         }
         views.setTextViewText(R.id.widget_item_status, statusText)

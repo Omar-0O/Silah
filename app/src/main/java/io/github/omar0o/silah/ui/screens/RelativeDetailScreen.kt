@@ -506,7 +506,7 @@ fun RelativeDetailScreen(
                                     ) {
                                         CallLogBadge(logType = entry.log.type, lang = lang)
                                         Text(
-                                            text = DateUtils.formatRelativeTimeExact(entry.log.timestamp),
+                                            text = DateUtils.formatRelativeTimeExact(entry.log.timestamp, lang),
                                             style = MaterialTheme.typography.labelSmall.withTabularNumbers(),
                                             color = MaterialTheme.colorScheme.primary
                                         )

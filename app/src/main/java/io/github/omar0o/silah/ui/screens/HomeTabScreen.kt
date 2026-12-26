@@ -355,7 +355,8 @@ fun HomeTabScreen(
                         subtitleText = ContactActionUtils.formatLastContactLine(
                             relative = heroRelative,
                             neverFormat = neverContactFormat,
-                            lastContactFormat = lastContactFormat
+                            lastContactFormat = lastContactFormat,
+                            lang = lang
                         ),
                         callLabel = callLabel,
                         whatsAppLabel = waLabel,

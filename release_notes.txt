@@ -1,7 +1,9 @@
-### 🚀 Silah v2.0.0 Release Highlights
+### 🌿 Silah (صِلَة) v3.0.0 Release Notes
 
-- 🌙 **Refined Dark Mode System**: Complete color palette optimization across cards, backgrounds, and interactive dialogs.
-- 🌐 **RTL / AutoMirrored Support**: Upgraded iconography to AutoMirrored variants for seamless Arabic layout support.
-- 📱 **Enhanced Touch Ergonomics**: Integrated responsive LazyRow filter chips to prevent UI overflow on compact screen devices.
-- 🧪 **Full Automated Test Coverage**: Verified unit tests across ViewModel, Workers, Database, and Backup utilities.
-- ⚙️ **Production Artifacts**: Includes app-release.apk (APK) and app-release.aab (Android App Bundle)
+- 🎨 **Design System v2.1**: Complete UI/UX rebuild aligned with the Warm Sand & Emerald palette across Light and Dark modes, plus full RTL/LTR support.
+- 🔤 **4 Local Bundled Arabic Fonts**: Instant offline font switching between Almarai, Cairo, IBM Plex Sans Arabic, and Tajawal with zero network dependency.
+- 🧭 **Calm New Navigation & Screens**: 3-tab floating navigation bar (Home, Family, Memories & Templates), priority Hero Card with Undo Snackbar, RTL-safe swipe-to-call & swipe-to-connected, QR Share sheet, and 2-step zero-friction onboarding.
+- 🧱 **Hardened Local Architecture**: Package migrated to `io.github.omar0o.silah`, Hilt DI + pure `ViewModel`, unified Jetpack DataStore, Room v5 with `ON DELETE CASCADE` (`MIGRATION_4_5`), and localized gender-aware message templates.
+- 🛡️ **100% Local-First / Zero-Cloud Privacy**: Zero `INTERNET` permission, zero Crashlytics/analytics, and zero restricted contact/call-log/storage permissions. Uses Native Contact Picker, Android Photo Picker, `ACTION_DIAL`, and SAF JSON backups.
+- 🧩 **Redesigned Home Widget & Adaptive Icon**: Light/Dark + RTL/LTR priority widget (up to 3 relatives) and new "تقوى القلوب" adaptive vector icon with Material You monochrome support.
+- 🧪 **Visual & Quality Verification**: Full JVM unit tests, Room migration tests, strict Lint (`0 errors`), and Roborazzi visual regression tests across Light/Dark × RTL/LTR.

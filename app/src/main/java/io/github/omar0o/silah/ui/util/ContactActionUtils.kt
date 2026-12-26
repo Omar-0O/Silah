@@ -150,14 +150,15 @@ object ContactActionUtils {
     fun formatLastContactLine(
         relative: Relative,
         neverFormat: String,
-        lastContactFormat: String
+        lastContactFormat: String,
+        lang: String = "ar"
     ): String {
         return if (relative.lastContactDate <= 0L) {
             String.format(neverFormat, relative.contactIntervalDays)
         } else {
             String.format(
                 lastContactFormat,
-                DateUtils.formatRelativeTimeExact(relative.lastContactDate),
+                DateUtils.formatRelativeTimeExact(relative.lastContactDate, lang),
                 relative.contactIntervalDays
             )
         }

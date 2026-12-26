@@ -1,150 +1,82 @@
-# 🌸 Silah (صِلَةِ) — Kinship & Family Ties Android Application
+# 🌿 Silah (صِلَة) — Kinship & Family Ties Android Application (`v3.0.0`)
 
 > **«مَنْ سَرَّهُ أَنْ يُبْسَطَ لَهُ فِي رِزْقِهِ، وَأَنْ يُنْسَأَ لَهُ فِي أَثَرِهِ، فَلْيَصِلْ رَحِمَهُ»**  
 > *"Whoever would like his provision to be expanded and his lifespan extended, let him maintain his family ties."* — Prophet Muhammad ﷺ
 
-**Silah (صِلَةِ)** is a modern, privacy-focused, **Local-First Native Android Application** built to help users preserve, organize, and nurture family relationships and kinship ties. Featuring automatic call log synchronization, intelligent degree-based reminders, dynamic home screen widgets, and offline-first JSON backup/restore capabilities, Silah seamlessly integrates into daily life to keep family connections strong.
+**Silah (صِلَة)** (`io.github.omar0o.silah`) is a calm, **100% Local-First / Zero-Cloud** native Android Jetpack Compose application designed to help users nurture family ties gently — with **zero `INTERNET` permission**, zero analytics or crash-reporting SDKs, and full Google Play policy compliance.
 
 ---
 
-## ✨ Key Features
+## ✨ What's New in `v3.0.0`
 
-### 1. 📞 Automatic Call Log Synchronization
-- **Automatic Tracking**: Automatically detects incoming, outgoing, and missed calls from saved relatives via `CallLogManager`.
-- **Zero Effort**: Updates communication records instantly in the background without needing manual logging.
+### 🎨 Design System v2.1 (Warm Sand & Emerald)
+- **Arabic-First Palette:** Calm Warm Sand (`#FAF8F5`) & Emerald (`#1B5E4B`) in Light Mode; deep charcoal-emerald (`#101513` / `#6EE7B7`) in Dark Mode.
+- **4 Locally Bundled OFL Arabic Fonts** (zero network / Downloadable Fonts dependency):
+  - **Almarai** (default)
+  - **Cairo**
+  - **IBM Plex Sans Arabic**
+  - **Tajawal**
+- **Reusable Component Library (`ui/components/`):** `SilaAvatar`, `SilaStatusBadge` (4 semantic variants: `GOOD`, `WARM`, `DUE_SOON`, `OVERDUE` with tabular numerals), `SilaButton`, `SilaChip`, `SilaSwitch`, `SilaTextField`, `SilaSettingRow`, `SilaChoiceCard`, `SilaHeroCard`, `SilaRelativeCard`, and `SilaEmptyState`.
+- **3-Destination Floating Navigation Bar:** **صلتك / Home**, **العائلة / Family**, and **الذكريات / Memories** with selective `Haze` glassmorphism on Android 12+ and clean translucent fallback on older devices.
 
-### 2. 📲 Smart Contact Import & Reminder Customization
-- **Interactive Importer**: Search phone contacts and import relatives with a single tap.
-- **Custom Reminder Frequencies**: Set tailored reminder intervals for each relative (Daily, Every 3 Days, Weekly, Bi-weekly, Monthly).
-- **Auto-Suggested Relationship Degrees**: Smart relationship degree classification (*Parents*, *Siblings*, *Uncles & Aunts*, *Other Relatives*).
-
-### 3. ⏱️ Arabic Relative Time & Countdown Timers
-- **Humanized Arabic Relative Time**: Precise Arabic time formatting (`"منذ 15 دقيقة ⏱️"`, `"منذ ساعتين ⏱️"`, `"منذ 3 ساعات ⏱️"`, `"أمس"`, `"منذ 4 أيام"`).
-- **Color-Coded Status Tracking**:
-  - 🟢 **Connected**: All good (`"بخير"`)
-  - 🟡 **Due Tomorrow**: Final reminder day (`"غداً اخر موعد"`)
-  - 🟠 **Due Today**: Contact due today (`"حان موعد الاتصال اليوم"`)
-  - 🔴 **Overdue**: Overdue count by days (`"تأخرت ع أيام"`)
-
-### 4. 🌿 Live Home Screen Smart Widget
-- **Urgency Scoring Algorithm**: Automatically ranks relatives on your home screen widget based on urgency and contact intervals.
-- **Auto-Refresh**: Instantly updates when calls are synced, logs are recorded, or relatives are added/edited/deleted.
-- **One-Tap Quick Actions**: Call or message directly from your device home screen.
-
-### 5. 🔔 Degree-Aware Smart Notifications
-- **Context-Aware Arabic Copy**:
-  - Uncles/Aunts: *"بقالك فترة مش بتطمن على خالك ✨"* / *"بقالك فترة مش بتطمن على عمتك ✨"*
-  - Parents: *"بقالك فترة مش بتطمن على والدتك 💚"* / *"بقالك فترة مش بتطمن على والدك 💚"*
-  - Siblings: *"بقالك فترة مش بتطمن على أختك 🌸"* / *"بقالك فترة مش بتطمن على أخوك 🌸"*
-  - Other Relatives: *"بقالك فترة مش بتطمن على عمر 🌿"*
-- **WorkManager Powered**: Reliable, battery-efficient periodic background execution.
-
-### 6. 🔒 100% Local-First Architecture & SAF Backup
-- **Complete Privacy**: Zero external server dependencies; all data resides locally in Room Database.
-- **JSON Backup & Restore**: Storage Access Framework (SAF) integration to export/import `silah_backup.json` to Google Drive or local storage effortlessly.
-
-### 7. 🎨 Soft-UI Design System & Dynamic Arabic Typography
-- **Custom Canvas Graphics**: Geometrically crafted Kinship Knot (`KinshipKnotIcon.kt`).
-- **Dynamic Fonts Engine**: Real-time font switching between premium Arabic typefaces:
-  - 🌟 **Thamanyah OS** (Cultural & Modern)
-  - 🖋️ **Cairo** (Classic & Balanced)
-  - 🍃 **Almarai** (Soft & Elegant)
-  - 📐 **Tajawal** (Geometric & Readable)
+### 🧭 Screen-by-Screen Experience
+- **Home (`صلتك اليوم`):** Time-of-day greeting, positive weekly encouragement progress ring, priority **Hero Card** (prioritizing `PARENTS`) with 1-tap Call (`ACTION_DIAL`), WhatsApp, Quick Message, *Not now*, and *Remind tomorrow*, grouped status lists (`Today` / `Soon` / `All Good`), and global **Undo Snackbar**.
+- **Family Directory (`العائلة`):** Grouped by `RelationshipDegree`, instant search, `FilterSort` bottom sheet, RTL-safe snap-back swipe actions (swipe to call / swipe to mark connected + Undo), and Native Contact Picker FAB.
+- **Memories & Templates (`الذكريات والقوالب`):** Segmented view combining `FamilyMemory` photo cards (using Android **Photo Picker** `PickVisualMedia`), upcoming occasions (Friday, Eids, notes reminders), and a 1-tap copy/WhatsApp template library.
+- **Relative Detail:** Warm header, horizontal gender-aware **Quick Message Chips**, unified chronological **Timeline** (`CommunicationLog` + `FamilyMemory`), and offline **QR Share** (`vCard`) inside a `ModalBottomSheet`.
+- **Zero-Friction 2-Step Onboarding:** Add your closest relatives via the Native Contact Picker (zero broad contacts permission) and opt into daily reminders contextually.
+- **Home Screen Widget:** Scannable priority list (max 3 relatives), soft semantic status dot, 1-tap Call (`ACTION_DIAL`) & WhatsApp buttons, with full Light/Dark and RTL/LTR support.
+- **Adaptive App Icon:** Redesigned *"تقوى القلوب"* vector emblem centered inside Android's 66dp safe zone with `#1B5E4B` background and a dedicated single-color Material You monochrome vector (`ic_launcher_monochrome.xml`).
 
 ---
 
-## 🛠️ Technology Stack & Architecture
+## 🛠️ Architecture & Tech Stack
 
-- **Language**: 100% Kotlin (Coroutines, StateFlow, SharedFlow)
-- **UI Framework**: Jetpack Compose (Material Design 3, Soft-UI Palette)
-- **Database**: Room Database (Local-First SQLite ORM)
-- **Background Processing**: Android WorkManager
-- **Widget**: AppWidgetProvider & RemoteViews
-- **Storage**: Storage Access Framework (SAF)
-- **Architecture Pattern**: MVVM (Model-View-ViewModel) + Repository Pattern
-
----
-
-## 📦 Project Directory Structure
-
-```text
-com.example/
-├── MainActivity.kt               # Entry point & SAF launchers for Backup/Restore
-├── data/
-│   ├── AppDatabase.kt           # Room Database setup
-│   ├── BackupManager.kt          # JSON Export & Import logic
-│   ├── CallLogManager.kt         # Call Log matching & classification
-│   ├── Daos.kt                   # Room Data Access Objects
-│   ├── Entities.kt               # Database Entities (Relative, CommunicationLog, etc.)
-│   └── RelativeRepository.kt    # Repository abstraction layer
-├── ui/
-│   ├── components/
-│   │   ├── CallLogBadge.kt       # Visual call type indicator
-│   │   ├── CommitmentHeaderCard.kt# Progress arc header card
-│   │   ├── DueRelativesCarousel.kt# Horizontal "Due for contact" carousel
-│   │   ├── KinshipKnotIcon.kt    # Custom Canvas Kinship Knot artwork
-│   │   ├── RelativeCard.kt       # Relative card with countdown & CRUD actions
-│   │   └── SilaEmptyStateView.kt # Animated empty state illustration & action triggers
-│   ├── dialogs/
-│   │   ├── AddEditRelativeDialog.kt # Relative creation & edition dialog
-│   │   ├── ImportContactsDialog.kt # Searchable device contact importer with interval picker
-│   │   ├── RecordLogBottomSheet.kt # Quick manual log entry bottom sheet
-│   │   └── SettingsDialog.kt     # App settings & Backup/Restore controls
-│   ├── screens/
-│   │   ├── MainDashboard.kt      # Main Navigation Host & history logs
-│   │   ├── OnboardingScreen.kt   # 3-step animated intro screen
-│   │   ├── RelativesTabScreen.kt # Relatives list, category filters & search
-│   │   └── SplashScreen.kt       # Spiritual splash screen with Hadith
-│   └── theme/
-│       ├── Color.kt              # Soft-UI palette (PrimaryGreen, SoftGold, etc.)
-│       └── Theme.kt              # Material 3 Theme Configuration
-├── utils/
-│   └── DateUtils.kt              # Exact Arabic relative time calculation
-├── viewmodel/
-│   └── RelativeViewModel.kt      # Core State Flow & Business Logic
-├── widget/
-│   └── SilaAppWidgetProvider.kt  # Home Screen Widget & Urgency Scoring
-└── work/
-    └── ReminderWorker.kt         # Smart degree-aware notification builder
-```
+- **Language:** Kotlin (Coroutines, StateFlow, SharedFlow)
+- **UI:** Jetpack Compose + Material Design 3 + `Haze` (`1.7.2`) + Coil (`2.7.0`)
+- **DI:** Dagger Hilt (`@HiltViewModel`, pure `ViewModel` without Android `Context`)
+- **Database:** Room v5 with type-safe Kotlin enums, `ForeignKey(ON DELETE CASCADE)`, indexes, exported schemas, and tested `MIGRATION_4_5`
+- **Preferences:** Unified Jetpack DataStore (Preferences) with automatic migration from legacy `SharedPreferences`
+- **Background Work:** WorkManager + AlarmManager
+- **Offline QR:** ZXing (`3.5.3`)
+- **Backup & Restore:** Storage Access Framework (SAF) JSON export/import
 
 ---
 
-## 🚀 Building & Running the Project
+## 🛡️ Play-Safe Zero-Cloud Privacy
 
-### Prerequisites
-- **Android Studio**: Ladybug (2024.2.1) or newer
-- **JDK**: Java 17 or Java 21
-- **Android SDK**: API 24 (Android 7.0) minimum, Target API 34 (Android 14)
+- **Zero `INTERNET` permission** — no servers, no cloud accounts, no Firebase/Crashlytics.
+- **No `READ_CONTACTS`**, **no `READ_CALL_LOG`**, **no `CALL_PHONE`**, **no `READ_MEDIA_IMAGES`**, **no `READ_EXTERNAL_STORAGE`**, and **no `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`**.
+- Uses **Native Contact Picker** (`Intent.ACTION_PICK`), **Android Photo Picker** (`PickVisualMedia`), **`Intent.ACTION_DIAL`** (never direct calling), and **SAF** for user-controlled JSON backups.
+- Only **`POST_NOTIFICATIONS`** (Android 13+) is requested contextually in Onboarding Step 2 or when enabling reminders in Settings.
 
-### Option 1: Via Android Studio (Recommended)
-1. Clone or download this repository.
-2. Open **Android Studio** and select **Open** -> Choose the `/Silah` folder.
-3. Wait for Gradle Sync to complete.
-4. Click the green **Run** button to launch on an emulator or physical device.
-5. To generate the APK: Go to **Build -> Build Bundle(s) / APK(s) -> Build APK(s)**.
+---
 
-### Option 2: Via Command Line (Gradle Wrapper)
+## 🧪 Testing & Quality Gates
+
+- **JVM Unit Tests:** Domain use cases (`CalculateRelativeStatusUseCase`, `GenerateMessageUseCase` Arabic gender-aware + English), `RelativeViewModel` sheet transitions & Undo flow, `SilaThemeTokensTest`, `SilaFloatingNavigationBarTest`, and `BackupManagerTest`.
+- **Database Migration Tests:** Room `MigrationTestHelper` verifying `MIGRATION_4_5` (orphan pruning, legacy enum normalization, `ON DELETE CASCADE`).
+- **Visual Regression Tests (Roborazzi):** Golden screenshot verification across **4 combinations** (Light RTL `ar`, Dark RTL `ar`, Light LTR `en`, Dark LTR `en`) for Home, Family, Memories & Templates, Relative Detail, Onboarding, and `QuickMessageBottomSheet`.
+- **Strict Lint:** `lint { abortOnError = true; checkReleaseBuilds = true }`
+
 ```bash
-# Build Debug APK
-./gradlew assembleDebug
+# Full Verification Gate
+./gradlew clean testDebugUnitTest verifyRoborazziDebug lintDebug assembleRelease
 
-# Output APK path:
-app/build/outputs/apk/debug/app-debug.apk
+# Record / update Roborazzi screenshots
+./gradlew recordRoborazziDebug
 ```
 
 ---
 
-## 🛡️ Android Permissions
+## 🚀 Build Requirements
 
-- `READ_CONTACTS`: Used to import family members directly from your phone address book.
-- `READ_CALL_LOG`: Used for automatic background call matching with saved relatives.
-- `POST_NOTIFICATIONS` (Android 13+): Used to deliver timely kinship reminder notifications.
+- **JDK:** Java 21
+- **Android SDK:** Compile SDK 36.1 / Target SDK 36 / Min SDK 24
+- **Release Signing:** Configured via `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` environment variables (never falls back to debug signing).
 
 ---
 
-## 📄 License & Privacy
+## 📄 License
 
-**Silah** is free and open-source software, licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for more details.
-
-Built with a **100% Privacy-First Principle**: no personal data, contacts, or call logs ever leave your device.
+**Silah (صِلَة)** is free and open-source software licensed under the **GNU General Public License v3.0 (GPLv3)**. See [LICENSE](LICENSE).

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!--
+        Dedicated single-color monochrome vector for Android 13+ Material You themed icons.
+        Matches the exact 66dp safe-zone geometry of ic_launcher_foreground.xml.
+    -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,79.5 C41,70.2 29,60.2 29,46.8 C29,37.8 35.8,31.2 44,31.2 C48.9,31.2 52.1,33.7 54,36.8 C55.9,33.7 59.1,31.2 64,31.2 C72.2,31.2 79,37.8 79,46.8 C79,60.2 67,70.2 54,79.5 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.6" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M36.5,51.5 C42,61.5 66,61.5 71.5,51.5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M48.4,44.4 H59.6 V55.6 H48.4 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.0" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,42.1 L61.9,50 L54,57.9 L46.1,50 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.0" />
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,47.4 A2.6,2.6 0 1,0 54,52.6 A2.6,2.6 0 1,0 54,47.4 Z" />
+</vector>
