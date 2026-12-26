@@ -3,6 +3,7 @@
 .kotlin
 /local.properties
 /.idea/
+/.agents/
 package-lock.json
 .DS_Store
 /build

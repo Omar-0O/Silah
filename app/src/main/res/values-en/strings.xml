@@ -14,7 +14,7 @@
     <string name="export_backup">Export Backup 📤</string>
     <string name="import_backup">Restore Backup 📥</string>
     <string name="support_sila">Support Silah 🤍</string>
-    <string name="support_sila_desc">Help keep Silah 100% free with no ads</string>
+    <string name="support_sila_desc" formatted="false">Help keep Silah 100% free with no ads</string>
     <string name="milestone_title">New Kinship Milestone! ✨</string>
     <string name="milestone_great_job">🎉 Fantastic Milestone in Silah!</string>
     <string name="milestone_continue">Continue 💚</string>

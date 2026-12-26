@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "io.github.omar0o.silah"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.example.silatrahim"
+    applicationId = "io.github.omar0o.silah"
     minSdk = 24
     targetSdk = 36
     versionCode = 3
@@ -40,7 +40,9 @@ android {
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       val releaseConfig = signingConfigs.getByName("release")
-      signingConfig = if (releaseConfig.storeFile?.exists() == true) releaseConfig else signingConfigs.getByName("debug")
+      if (releaseConfig.storeFile?.exists() == true) {
+        signingConfig = releaseConfig
+      }
     }
     debug {
       signingConfig = signingConfigs.getByName("debug")
@@ -56,8 +58,8 @@ android {
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   lint {
-    abortOnError = false
-    checkReleaseBuilds = false
+    abortOnError = true
+    checkReleaseBuilds = true
   }
 }
 
@@ -91,8 +93,6 @@ dependencies {
   implementation(libs.androidx.room.runtime)
   implementation(libs.androidx.work.runtime.ktx)
   implementation(libs.androidx.datastore.preferences)
-  implementation(platform(libs.firebase.bom))
-  implementation(libs.firebase.crashlytics)
   implementation(libs.hilt.android)
   implementation(libs.androidx.hilt.navigation.compose)
   implementation(libs.androidx.hilt.work)

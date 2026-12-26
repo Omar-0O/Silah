@@ -39,7 +39,7 @@
 }
 
 # ── Room Database (Keep Entities, DAOs, Migrations, Database) ────────────────
--keep class com.example.data.** { *; }
+-keep class io.github.omar0o.silah.data.** { *; }
 -keep class * extends androidx.room.RoomDatabase
 -keepclassmembers class * extends androidx.room.RoomDatabase {
     abstract <methods>;
@@ -62,22 +62,22 @@
 -keep class * extends androidx.work.CoroutineWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }
 -keep class * extends androidx.work.ListenableWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }
 -keep @androidx.hilt.work.HiltWorker class * { *; }
--keep class com.example.work.** { *; }
+-keep class io.github.omar0o.silah.work.** { *; }
 
 # ── Domain Models & Data Serialization (Backup & Restore) ─────────────────────
 -keep class org.json.** { *; }
--keep class com.example.data.BackupManager** { *; }
--keepclassmembers class com.example.data.BackupManager** { *; }
--keep class com.example.data.model.** { *; }
--keepclassmembers class com.example.data.model.** { *; }
--keep class com.example.core.datastore.** { *; }
--keepclassmembers class com.example.core.datastore.** { *; }
--keep class com.example.domain.usecase.BackupRestoreUseCase** { *; }
--keep class com.example.domain.usecase.BackupResult { *; }
--keepclassmembers class com.example.data.Relative { *; }
--keepclassmembers class com.example.data.CommunicationLog { *; }
--keepclassmembers class com.example.data.QuickTemplate { *; }
--keepclassmembers class com.example.data.FamilyMemory { *; }
+-keep class io.github.omar0o.silah.data.BackupManager** { *; }
+-keepclassmembers class io.github.omar0o.silah.data.BackupManager** { *; }
+-keep class io.github.omar0o.silah.data.model.** { *; }
+-keepclassmembers class io.github.omar0o.silah.data.model.** { *; }
+-keep class io.github.omar0o.silah.core.datastore.** { *; }
+-keepclassmembers class io.github.omar0o.silah.core.datastore.** { *; }
+-keep class io.github.omar0o.silah.domain.usecase.BackupRestoreUseCase** { *; }
+-keep class io.github.omar0o.silah.domain.usecase.BackupResult { *; }
+-keepclassmembers class io.github.omar0o.silah.data.Relative { *; }
+-keepclassmembers class io.github.omar0o.silah.data.CommunicationLog { *; }
+-keepclassmembers class io.github.omar0o.silah.data.QuickTemplate { *; }
+-keepclassmembers class io.github.omar0o.silah.data.FamilyMemory { *; }
 
 # ── AndroidX Lifecycle & Jetpack Compose ──────────────────────────────────────
 -keep class * extends androidx.lifecycle.ViewModel { <init>(...); }
@@ -87,18 +87,15 @@
 -keep class androidx.compose.runtime.internal.** { *; }
 
 # ── BroadcastReceivers & Services (Declared in AndroidManifest) ───────────────
--keep class com.example.work.NotificationActionReceiver { *; }
--keep class com.example.work.AlarmReceiver { *; }
--keep class com.example.work.BootReceiver { *; }
--keep class com.example.work.SnoozeAlarmReceiver { *; }
--keep class com.example.widget.** { *; }
+-keep class io.github.omar0o.silah.work.NotificationActionReceiver { *; }
+-keep class io.github.omar0o.silah.work.AlarmReceiver { *; }
+-keep class io.github.omar0o.silah.work.BootReceiver { *; }
+-keep class io.github.omar0o.silah.work.SnoozeAlarmReceiver { *; }
+-keep class io.github.omar0o.silah.widget.** { *; }
 
-# ── Firebase & Crashlytics ───────────────────────────────────────────────────
--dontwarn com.google.firebase.**
--keep class com.google.firebase.** { *; }
--keepclassmembers class com.google.firebase.crashlytics.** { *; }
--keep class com.example.core.util.SilaLogger { *; }
--keepclassmembers class com.example.core.util.SilaLogger { *; }
+# ── Local Logger ─────────────────────────────────────────────────────────────
+-keep class io.github.omar0o.silah.core.util.SilaLogger { *; }
+-keepclassmembers class io.github.omar0o.silah.core.util.SilaLogger { *; }
 
 # ── Coil (Image Loading) ──────────────────────────────────────────────────────
 -dontwarn coil.**
